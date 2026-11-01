@@ -63,7 +63,7 @@ export default function ProductGallery({
   return (
     <div className="flex flex-col gap-3">
       <div
-        className={`relative aspect-square rounded overflow-hidden border border-line bg-surface-tint ${zoom ? 'cursor-zoom-in' : ''}`}
+        className={`relative aspect-square rounded-md lg:rounded-lg overflow-hidden bg-surface-tint ${zoom ? 'cursor-zoom-in' : ''}`}
         onPointerEnter={trackPointer}
         onPointerMove={trackPointer}
         onPointerLeave={() => setZoom(null)}
@@ -76,7 +76,7 @@ export default function ProductGallery({
             transformOrigin: zoom ? `${zoom.x}% ${zoom.y}%` : 'center',
           }}
         >
-          <ProductImage key={current ?? 'none'} src={current} alt={label(index)} sizes="(max-width: 767px) 100vw, 580px" preload={index === 0} />
+          <ProductImage key={current ?? 'none'} src={current} alt={label(index)} sizes="(max-width: 767px) 100vw, 580px" preload={index === 0} fit="contain" />
         </div>
         {badge}
         {count > 1 && (
@@ -120,7 +120,7 @@ export default function ProductGallery({
                 onClick={() => select(i)}
               >
                 <span className="absolute inset-0 transition-transform duration-200 ease-out motion-reduce:transition-none group-hover:scale-110">
-                  <ProductImage src={url} alt="" sizes="80px" />
+                  <ProductImage src={url} alt="" sizes="80px" fit="contain" />
                 </span>
               </button>
             </li>

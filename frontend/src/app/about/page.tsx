@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import Icon from '@/components/Icon';
-import { FREE_SHIPPING_THRESHOLD, SITE_CONTACT } from '@/lib/constants';
+import Link from 'next/link';
+import Icon, { type IconName } from '@/components/Icon';
+import { FREE_SHIPPING_THRESHOLD, ROUTINES_PATH, SITE_CONTACT } from '@/lib/constants';
 
 const DESCRIPTION = 'Eco Bel علامة مصرية للعناية بالبشرة والشعر بمكونات طبيعية وآمنة — من المعادي، القاهرة، بنشحن لكل محافظات مصر.';
 
@@ -11,18 +12,33 @@ export const metadata: Metadata = {
   openGraph: { title: 'قصتنا', description: DESCRIPTION, url: '/about' },
 };
 
+const VALUES: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'leaf', title: 'مكونات طبيعية', text: 'تركيبات مدروسة بدون بارابين أو مواد ضارة' },
+  { icon: 'truck', title: 'شحن لكل المحافظات', text: `مجانًا فوق ${FREE_SHIPPING_THRESHOLD.toLocaleString('ar-EG')} جنيه` },
+  { icon: 'cash', title: 'الدفع عند الاستلام', text: 'تدفعي براحتك لما يوصلك الطلب' },
+];
+
 export default function AboutPage() {
   return (
     <div>
-      <section style={{ background: `linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%)` }}>
-        <div className="mx-auto max-w-4xl px-5 py-16 text-center">
-          <div className="text-sm font-bold mb-3" style={{ color: 'var(--color-surface-muted)' }}>Eco Bel</div>
-          <h1 className="text-4xl font-bold" style={{ color: 'var(--color-surface)' }}>قصتنا</h1>
+      <section className="bg-surface-tint">
+        <div className="page-container py-14 lg:py-24 grid lg:grid-cols-12 gap-8 items-end">
+          <div className="lg:col-span-7">
+            <span className="kicker">عن Eco Bel</span>
+            <h1 className="text-headline-lg lg:text-display font-semibold">قصتنا</h1>
+          </div>
+          <p className="lg:col-span-5 text-body-lg text-ink-secondary">
+            علامة مصرية للعناية بالبشرة والشعر والجسم، بتؤمن إن الجمال الحقيقي مبنيّ على مكونات طبيعية وآمنة.
+          </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-3xl px-5 py-16">
-        <div className="flex flex-col gap-6 text-[16px] leading-relaxed" style={{ color: 'var(--color-ink)' }}>
+      <section className="page-container py-14 lg:py-20 grid lg:grid-cols-12 gap-10 lg:gap-14">
+        <div className="lg:col-span-4">
+          <span className="kicker">الفكرة</span>
+          <h2 className="text-headline-md">جمال من غير مواد قاسية</h2>
+        </div>
+        <div className="lg:col-span-8 max-w-2xl flex flex-col gap-6 text-body-lg text-ink-secondary">
           <p>
             Eco Bel علامة مصرية للعناية بالبشرة والشعر، بدأت من فكرة بسيطة: الجمال الحقيقي مبنيّ على
             مكونات طبيعية وآمنة، مش على مواد كيميائية قاسية. كل منتج بنقدّمه بيتصمم بعناية عشان يجمع
@@ -36,32 +52,45 @@ export default function AboutPage() {
             مقرّنا في المعادي، القاهرة، وبنشحن لكل محافظات مصر مع الدفع عند الاستلام عشان تجربة تسوق
             مريحة وآمنة.
           </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-12">
-          <div className="rounded border p-6 text-center" style={{ borderColor: 'var(--color-line)', background: 'var(--color-surface)' }}>
-            <span className="mx-auto mb-3 w-12 h-12 rounded-full flex items-center justify-center" style={{ background: 'var(--color-surface-tint)', color: 'var(--color-success)' }}><Icon name="leaf" size={22} /></span>
-            <div className="font-bold mb-1">مكونات طبيعية</div>
-            <p className="text-[13.5px]" style={{ color: 'var(--color-ink-muted)' }}>تركيبات مدروسة بدون مواد ضارة</p>
-          </div>
-          <div className="rounded border p-6 text-center" style={{ borderColor: 'var(--color-line)', background: 'var(--color-surface)' }}>
-            <span className="mx-auto mb-3 w-12 h-12 rounded-full flex items-center justify-center" style={{ background: 'var(--color-surface-tint)', color: 'var(--color-success)' }}><Icon name="truck" size={22} /></span>
-            <div className="font-bold mb-1">شحن لكل المحافظات</div>
-            <p className="text-[13.5px]" style={{ color: 'var(--color-ink-muted)' }}>مجانًا فوق {FREE_SHIPPING_THRESHOLD.toLocaleString('ar-EG')} جنيه</p>
-          </div>
-          <div className="rounded border p-6 text-center" style={{ borderColor: 'var(--color-line)', background: 'var(--color-surface)' }}>
-            <span className="mx-auto mb-3 w-12 h-12 rounded-full flex items-center justify-center" style={{ background: 'var(--color-surface-tint)', color: 'var(--color-success)' }}><Icon name="cash" size={22} /></span>
-            <div className="font-bold mb-1">الدفع عند الاستلام</div>
-            <p className="text-[13.5px]" style={{ color: 'var(--color-ink-muted)' }}>تدفعي براحتك لما يوصلك الطلب</p>
+          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <Link href="/products" className="btn btn-primary">
+              تسوقي المنتجات
+              <Icon name="arrowLeft" size={17} />
+            </Link>
+            <Link href={ROUTINES_PATH} className="btn btn-secondary">الروتينات الجاهزة</Link>
           </div>
         </div>
       </section>
 
-      <section className="border-t" style={{ borderColor: 'var(--color-line)', background: 'var(--color-surface-tint)' }}>
-        <div className="mx-auto max-w-3xl px-5 py-12 text-center">
-          <h2 className="text-2xl mb-3">تواصلي معنا</h2>
-          <p style={{ color: 'var(--color-ink-muted)' }} className="mb-1">{SITE_CONTACT.address}</p>
-          <a href={SITE_CONTACT.phoneHref} dir="ltr" className="link-underline" style={{ color: 'var(--color-ink-muted)' }}>{SITE_CONTACT.phone}</a>
+      <section aria-label="ليه Eco Bel" className="page-container pb-14 lg:pb-20">
+        <ul className="grid grid-cols-1 sm:grid-cols-3 border-y border-line">
+          {VALUES.map((v, i) => (
+            <li key={v.title} className={`flex items-start gap-4 py-8 sm:px-6 ${i > 0 ? 'border-t sm:border-t-0 sm:border-r border-line' : ''}`}>
+              <span className="flex-none w-12 h-12 rounded-full flex items-center justify-center bg-sage-light text-primary-ink">
+                <Icon name={v.icon} size={22} />
+              </span>
+              <span>
+                <span className="block text-title font-semibold">{v.title}</span>
+                <span className="block mt-1 text-body-sm text-ink-muted">{v.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="bg-brand-deep text-canvas">
+        <div className="page-container py-14 lg:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <h2 className="text-headline-md text-canvas">تواصلي معنا</h2>
+            <p className="mt-2 text-body text-canvas/80 flex items-center gap-2">
+              <Icon name="pin" size={17} />
+              {SITE_CONTACT.address}
+            </p>
+          </div>
+          <a href={SITE_CONTACT.phoneHref} className="btn btn-on-dark">
+            <Icon name="phone" size={17} />
+            <span dir="ltr">{SITE_CONTACT.phone}</span>
+          </a>
         </div>
       </section>
     </div>

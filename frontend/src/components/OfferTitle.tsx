@@ -15,7 +15,7 @@ export default function OfferTitle({
   if (!offer) return null;
   const title = offerTitle(offer);
   return (
-    <span className={`offer-title flex items-center gap-1 min-w-0 text-label font-bold text-ink-secondary ${className}`}>
+    <span className={`offer-title flex items-center gap-1 min-w-0 text-label font-semibold text-clay ${className}`}>
       <Icon name="tag" size={14} className="flex-none" />
       <span dir="auto" className="min-w-0 truncate" title={title}>{title}</span>
     </span>

@@ -1,4 +1,4 @@
-// Small outline icon set matching the Stitch screens' Material Symbols look,
+// Small Lucide-style outline icon set (design-system/ecobel/MASTER.md §8),
 // drawn inline so no icon font has to load. Stroke uses currentColor —
 // color an icon by setting `color` on it or a parent.
 
@@ -124,7 +124,7 @@ export type IconName = keyof typeof PATHS;
 export default function Icon({
   name,
   size = 20,
-  strokeWidth = 1.8,
+  strokeWidth = 1.6,
   className,
   style,
 }: {

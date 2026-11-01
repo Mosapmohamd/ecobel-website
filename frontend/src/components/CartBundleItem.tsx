@@ -40,18 +40,18 @@ export default function CartBundleItem({
   return (
     <li className="flex gap-3 py-4 border-b border-line last:border-b-0" data-testid="cart-bundle">
       <Link href={`/products?promotion=${encodeURIComponent(bundle.promotionId)}`} tabIndex={-1} aria-hidden="true"
-        className="relative w-20 h-20 rounded overflow-hidden flex-none border border-line bg-surface-tint">
-        <ProductImage src={firstImage} alt="" sizes="80px" />
-        <span className="absolute bottom-1 right-1 badge bg-brand-deep text-surface !text-[11px] !px-1.5 !py-0.5">باقة</span>
+        className="relative w-20 h-20 sm:w-[88px] sm:h-[88px] rounded overflow-hidden flex-none bg-surface-tint">
+        <ProductImage src={firstImage} alt="" sizes="80px" fit="contain" />
+        <span className="absolute bottom-1 right-1 badge bg-accent text-on-accent !text-[11px] !px-1.5 !py-0.5">باقة</span>
       </Link>
       <div className="flex-1 min-w-0 flex flex-col">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="font-bold text-body leading-snug line-clamp-2">{name}</p>
+            <p className="font-display font-semibold text-title leading-snug line-clamp-2">{name}</p>
             {view.summary && <p className="text-body-sm text-ink-muted">{view.summary}</p>}
           </div>
           <button type="button" onClick={onRemove} aria-label={`حذف ${name} بكل منتجاتها`}
-            className="flex-none p-1 transition-colors text-ink-muted hover:text-error">
+            className="icon-btn -mt-2 -ml-2 text-ink-muted hover:!text-error">
             <Icon name="trash" size={17} />
           </button>
         </div>
@@ -70,13 +70,13 @@ export default function CartBundleItem({
           </p>
         )}
         <div className="mt-auto pt-2 flex items-center justify-between gap-2">
-          <div className="flex items-center border border-line rounded" role="group" aria-label={`عدد الباقات من ${name}`}>
-            <button type="button" className="w-9 h-9 flex items-center justify-center disabled:opacity-40"
+          <div className="flex items-center border border-line-strong rounded bg-surface" role="group" aria-label={`عدد الباقات من ${name}`}>
+            <button type="button" className="w-11 h-11 flex items-center justify-center rounded-r hover:bg-surface-tint transition-colors disabled:opacity-40"
               aria-label={`باقة كمان من ${name}`} disabled={bundle.quantity >= 20} onClick={() => onQuantity(bundle.quantity + 1)}>
               <Icon name="plus" size={14} />
             </button>
-            <span className="w-8 text-center text-body font-bold">{bundle.quantity.toLocaleString('ar-EG')}</span>
-            <button type="button" className="w-9 h-9 flex items-center justify-center"
+            <span className="w-8 text-center text-body font-semibold tabular">{bundle.quantity.toLocaleString('ar-EG')}</span>
+            <button type="button" className="w-11 h-11 flex items-center justify-center rounded-l hover:bg-surface-tint transition-colors"
               aria-label={bundle.quantity === 1 ? `حذف ${name} بكل منتجاتها` : `باقة أقل من ${name}`}
               onClick={() => (bundle.quantity === 1 ? onRemove() : onQuantity(bundle.quantity - 1))}>
               <Icon name="minus" size={14} />
@@ -84,7 +84,7 @@ export default function CartBundleItem({
           </div>
           {!view.issue && (
             <span className="text-left">
-              <span className="block font-bold text-body text-brand-deep">{egp(view.total)}</span>
+              <span className="block font-semibold text-body text-sale tabular">{egp(view.total)}</span>
               {view.discount > 0 && (
                 <>
                   <span className="block text-body-sm line-through text-ink-muted">{egp(view.regular_total)}</span>

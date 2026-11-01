@@ -34,9 +34,9 @@ export default function PromoBar() {
   }
 
   return (
-    <div className="promo-bar bg-brand-deep text-surface">
-      <div className="page-container py-2 flex items-center justify-between gap-4 text-label font-medium">
-        <a href={SITE_CONTACT.phoneHref} className="hidden sm:flex items-center gap-1.5 text-surface/85 hover:text-surface transition-colors">
+    <div className="promo-bar bg-brand-deep text-canvas">
+      <div className="page-container min-h-9 py-1 flex items-center justify-between gap-4 text-label font-medium">
+        <a href={SITE_CONTACT.phoneHref} className="hidden sm:flex items-center gap-1.5 text-canvas/85 hover:text-canvas transition-colors">
           <Icon name="phone" size={14} />
           <span dir="ltr">{SITE_CONTACT.phone}</span>
         </a>
@@ -48,7 +48,7 @@ export default function PromoBar() {
           type="button"
           onClick={dismiss}
           aria-label="إغلاق شريط العروض"
-          className="flex-none -my-1 w-8 h-8 flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity"
+          className="flex-none -my-1 -ml-2 w-9 h-9 flex items-center justify-center rounded-full opacity-80 hover:opacity-100 transition-opacity"
         >
           <Icon name="close" size={15} />
         </button>

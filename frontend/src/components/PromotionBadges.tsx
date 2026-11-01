@@ -35,13 +35,13 @@ export function PromotionChips({ promotions, className = '' }: { promotions?: Pr
   return (
     <ul aria-label="عروض على المنتج" className={`flex flex-wrap items-center gap-1 min-w-0 ${className}`}>
       {labels.map((label) => (
-        <li key={label} className="inline-flex items-center gap-1 max-w-full min-w-0 rounded-sm border border-brand-deep bg-surface-tint px-1.5 py-0.5 text-label-sm font-bold text-brand-deep">
+        <li key={label} className="inline-flex items-center gap-1 max-w-full min-w-0 rounded-sm bg-accent px-2 py-0.5 text-label-sm font-semibold text-on-accent">
           <Icon name="tag" size={12} className="flex-none" />
           <span className="truncate">{label}</span>
         </li>
       ))}
       {more > 0 && (
-        <li className="inline-flex items-center rounded-sm bg-brand-deep px-1.5 py-0.5 text-label-sm font-bold text-surface">
+        <li className="inline-flex items-center rounded-sm border border-line bg-surface px-2 py-0.5 text-label-sm font-semibold text-on-accent">
           <span aria-hidden="true">+{more.toLocaleString('ar-EG')}</span>
           <span className="sr-only">{moreOffersLabel(more)}</span>
         </li>
@@ -60,14 +60,14 @@ export function PromotionList({ promotions }: { promotions?: PromotionBadge[] })
       {promotions.map((p) => p.type === 'bundle' ? (
         <BundleOfferCard key={p.id} promotionId={p.id} />
       ) : (
-        <div key={p.id} className="rounded border border-line bg-surface-tint p-3">
-          <div className="flex items-center gap-2 font-bold text-body text-brand-deep">
+        <div key={p.id} className="rounded-md border border-line bg-surface p-4">
+          <div className="flex items-center gap-2 font-semibold text-body text-on-accent">
             <Icon name="tag" size={16} />
             {p.role === 'reward' ? `المنتج ده هدية في عرض «${p.name}»` : p.name}
           </div>
           <p className="mt-1 text-body-sm text-ink-secondary">{p.summary}</p>
           {p.description && <p className="mt-1 text-body-sm text-ink-muted">{p.description}</p>}
-          <Link href={`/products?promotion=${encodeURIComponent(p.id)}`} className="mt-1.5 inline-block text-body-sm font-bold link-underline text-primary">
+          <Link href={`/products?promotion=${encodeURIComponent(p.id)}`} className="mt-2 inline-flex min-h-6 text-body-sm font-semibold link-underline text-ink">
             منتجات العرض
           </Link>
         </div>

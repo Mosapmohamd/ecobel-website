@@ -39,10 +39,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-5 py-14"><div className="card p-6 sm:p-8">
+    <div className="mx-auto max-w-[460px] px-5 py-12 lg:py-20"><div className="card !rounded-lg p-6 sm:p-10">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo/ecobel-mark-black.png" alt="Eco Bel" className="mx-auto mb-6" style={{ height: 56, width: 'auto' }} />
-      <h1 className="text-[30px] mb-8 text-center">تسجيل الدخول</h1>
+      <img src="/logo/ecobel-mark-black.png" alt="Eco Bel" className="mx-auto mb-6" style={{ height: 44, width: 'auto' }} />
+      <h1 className="text-headline-md mb-2 text-center">تسجيل الدخول</h1>
+      <p className="mb-8 text-body-sm text-center text-ink-muted">ادخلي برقم تليفونك عشان تتابعي طلباتك.</p>
       {error && (
         <div role="alert" className="notice notice-error mb-5">
           {error}
@@ -61,8 +62,8 @@ export default function LoginPage() {
         </div>
         <button className="btn btn-primary" disabled={loading}>{loading ? 'جاري الدخول...' : 'تسجيل الدخول'}</button>
       </form>
-      <p className="mt-5 text-[13.5px] text-center" style={{ color: 'var(--color-ink-muted)' }}>
-        معندكيش حساب؟ <Link href="/account/register" className="font-bold" style={{ color: 'var(--color-primary)' }}>سجّلي دلوقتي</Link>
+      <p className="mt-6 pt-6 border-t border-line text-body-sm text-center text-ink-muted">
+        معندكيش حساب؟ <Link href="/account/register" className="font-semibold text-ink underline underline-offset-4 hover:text-primary-ink">سجّلي دلوقتي</Link>
       </p>
     </div>
     </div>

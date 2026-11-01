@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { accountApi, orderApi, type Order } from '@/lib/api';
+import { pixel } from '@/lib/analytics';
 import Link from 'next/link';
 import OrderEditor from './OrderEditor';
 import Icon from '@/components/Icon';
@@ -51,6 +52,13 @@ export default function AccountPage() {
   }
   useEffect(loadOrders, [token]);
 
+  // Purchase is sent only for an order that's completed AND paid —
+  // delivered + cash on delivery — as the server reports it here; once per
+  // order (lib/metaPixel.ts). Never at checkout or order creation.
+  useEffect(() => {
+    for (const o of orders) pixel.purchase(o);
+  }, [orders]);
+
   async function confirmCancel() {
     if (!token || !cancelId) return;
     setCancelling(true);
@@ -92,27 +100,27 @@ export default function AccountPage() {
 
   return (
     <div>
-      <section className="border-b" style={{ background: 'var(--color-surface-tint)', borderColor: 'var(--color-line)' }}>
-        <div className="page-container py-10">
+      <section className="bg-surface-tint">
+        <div className="page-container py-10 lg:py-12">
           <span className="kicker">حسابي</span>
-          <h1 className="text-[30px] lg:text-[40px] leading-tight">أهلًا {customer.name.split(' ')[0]}</h1>
+          <h1 className="text-headline-md lg:text-headline-lg font-semibold">أهلًا {customer.name.split(' ')[0]}</h1>
           <p className="mt-2 text-[14.5px]" style={{ color: 'var(--color-ink-muted)' }}>
             تابعي طلباتك وعدّلي الطلبات اللي لسه قيد التجهيز.
           </p>
         </div>
       </section>
 
-      <div className="page-container py-10 grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 items-start">
+      <div className="page-container py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-8 lg:gap-12 items-start">
         <aside className="lg:sticky lg:top-24 flex flex-col gap-4">
-          <div className="rounded border p-5" style={{ background: 'var(--color-surface)', borderColor: 'var(--color-line)' }}>
+          <div className="rounded-md border border-line bg-surface p-5">
             <div className="flex items-center gap-3 mb-4">
               <span
                 className="w-12 h-12 rounded-full flex items-center justify-center text-[22px] font-bold flex-none"
-                style={{ background: 'var(--color-surface-muted)', color: 'var(--color-primary)', fontFamily: 'var(--font-display)' }}
+                style={{ background: 'var(--color-sage-light)', color: 'var(--color-primary-ink)', fontFamily: 'var(--font-display)' }}
               >
                 {customer.name.trim().charAt(0)}
               </span>
-              <h2 className="text-[20px] leading-tight">{customer.name}</h2>
+              <h2 className="text-title font-semibold">{customer.name}</h2>
             </div>
             <div className="flex flex-col gap-2 text-[13.5px]" style={{ color: 'var(--color-ink-secondary)' }}>
               <span className="flex items-center gap-2"><Icon name="phone" size={15} /><span dir="ltr">{customer.phone}</span></span>
@@ -121,8 +129,8 @@ export default function AccountPage() {
             </div>
           </div>
 
-          <nav className="rounded border overflow-hidden text-[14px] font-medium" style={{ background: 'var(--color-surface)', borderColor: 'var(--color-line)' }}>
-            <span className="flex items-center gap-2.5 px-5 py-3 border-r-2" style={{ background: 'var(--color-surface-tint)', color: 'var(--color-primary)', borderColor: 'var(--color-primary)' }}>
+          <nav aria-label="حسابي" className="rounded-md border border-line bg-surface overflow-hidden text-[14px] font-medium">
+            <span aria-current="page" className="flex items-center gap-2.5 px-5 py-3.5 border-r-2 font-semibold" style={{ background: 'var(--color-surface-tint)', color: 'var(--color-ink)', borderColor: 'var(--color-primary)' }}>
               <Icon name="box" size={18} />طلباتي
             </span>
             <Link href="/wishlist" className="flex items-center gap-2.5 px-5 py-3 border-t transition-colors hover:bg-[var(--color-surface-tint)]" style={{ borderColor: 'var(--color-line)' }}>
@@ -147,7 +155,7 @@ export default function AccountPage() {
         <section>
           <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
             <div>
-              <h2 className="text-[26px] leading-tight">سجل الطلبات</h2>
+              <h2 className="text-headline-sm lg:text-headline-md">سجل الطلبات</h2>
               {!loadingOrders && (
                 <p className="text-[13px] mt-1" style={{ color: 'var(--color-ink-muted)' }}>{orders.length.toLocaleString('ar-EG')} طلب</p>
               )}
@@ -164,7 +172,7 @@ export default function AccountPage() {
                     onClick={() => setFilter(f.key)}
                     className={`h-9 px-3.5 rounded border text-[13px] font-bold whitespace-nowrap transition-colors ${
                       active
-                        ? 'bg-[var(--color-surface-tint)] border-[var(--color-primary)] text-[var(--color-primary)]'
+                        ? 'bg-[var(--color-primary-light)] border-[var(--color-primary-dark)] text-[var(--color-primary-ink)]'
                         : 'bg-white border-[var(--color-line)] text-[var(--color-ink-secondary)] hover:border-[var(--color-primary)]'
                     }`}
                   >
@@ -245,7 +253,7 @@ export default function AccountPage() {
                               تعديل الطلب / العنوان
                             </button>
                             <button
-                              className="btn btn-sm border-line text-error hover:bg-[color-mix(in_srgb,var(--color-error)_6%,transparent)]"
+                              className="btn btn-sm !border-line text-error hover:bg-[color-mix(in_srgb,var(--color-error)_6%,transparent)]"
                               onClick={() => setCancelId(o.id)}
                             >
                               إلغاء الطلب

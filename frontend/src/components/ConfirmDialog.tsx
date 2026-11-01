@@ -30,8 +30,8 @@ type Props = {
 };
 
 const TONE: Record<DialogTone, { icon: IconName; color: string; bg: string }> = {
-  info: { icon: 'info', color: 'var(--color-primary)', bg: 'var(--color-surface-muted)' },
-  warning: { icon: 'alert', color: 'var(--color-primary-hover)', bg: 'var(--color-surface-muted)' },
+  info: { icon: 'info', color: 'var(--color-info)', bg: 'color-mix(in srgb, var(--color-info) 10%, transparent)' },
+  warning: { icon: 'alert', color: 'var(--color-warning)', bg: 'color-mix(in srgb, var(--color-warning) 12%, transparent)' },
   danger: { icon: 'alert', color: 'var(--color-error)', bg: 'color-mix(in srgb, var(--color-error) 9%, transparent)' },
 };
 
@@ -128,7 +128,7 @@ export default function ConfirmDialog({
             <Icon name={t.icon} size={20} />
           </span>
           <div className="min-w-0 flex-1 pt-1">
-            <h2 id={`${id}-title`} className="text-[22px] leading-tight">{title}</h2>
+            <h2 id={`${id}-title`} className="text-headline-sm">{title}</h2>
             {message && (
               <p id={`${id}-msg`} className="mt-2 text-[14.5px] leading-relaxed" style={{ color: 'var(--color-ink-secondary)' }}>
                 {message}

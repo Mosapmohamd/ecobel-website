@@ -5,14 +5,19 @@ import Link from 'next/link';
 import { catalogApi, type Category } from '@/lib/api';
 import { FREE_SHIPPING_THRESHOLD, ROUTINES_LABEL, ROUTINES_PATH, SITE_CONTACT } from '@/lib/constants';
 import Icon from './Icon';
+import { PrivacyPreferencesLink } from './ConsentBanner';
 
 function ColumnTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-headline-sm text-surface pb-2 mb-4 border-b border-surface/20">{children}</h2>;
+  return <h2 className="font-body text-label font-semibold text-canvas/60 mb-4">{children}</h2>;
 }
 
-const linkClass = 'text-surface/80 hover:text-surface transition-colors';
+const linkClass = 'text-canvas/85 hover:text-canvas transition-colors rounded';
 
-export default function Footer({ initialCategories = null }: { initialCategories?: Category[] | null }) {
+export default function Footer({ initialCategories = null, privacyControls = false }: {
+  initialCategories?: Category[] | null;
+  /** Show «إعدادات الخصوصية» (only when there's optional tracking to choose). */
+  privacyControls?: boolean;
+}) {
   const [categories, setCategories] = useState<Category[]>(initialCategories ?? []);
 
   // Server-rendered with the page; fetched here only if the server couldn't.
@@ -22,19 +27,18 @@ export default function Footer({ initialCategories = null }: { initialCategories
   }, [initialCategories]);
 
   return (
-    <footer className="mt-16 bg-brand-deep text-surface/80">
-      <div className="page-container pt-14 pb-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-        <div>
-          <div className="flex items-center gap-2.5 mb-4">
+    <footer className="bg-brand-deep text-canvas/85">
+      <div className="page-container pt-16 pb-12 lg:pt-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+        <div className="sm:col-span-2 lg:col-span-4 lg:pl-8">
+          <div className="flex items-center gap-2.5 mb-5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo/ecobel-mark-white.png" alt="" className="h-7 w-auto" />
-            <span className="font-display text-[30px] font-bold leading-none text-surface">Eco Bel</span>
-            <span className="badge bg-primary text-surface">طبيعي 100%</span>
+            <img src="/logo/ecobel-mark-white.png" alt="" className="h-8 w-auto" />
+            <span dir="ltr" className="font-display text-[30px] font-semibold leading-none text-canvas">Eco Bel</span>
           </div>
-          <p className="text-body-sm leading-relaxed mb-5">
-            علامة مصرية للعناية بالبشرة والشعر، بتركيبات طبيعية وآمنة لجمال حقيقي وصحة مستدامة.
+          <p className="text-body-sm leading-relaxed max-w-sm">
+            علامة مصرية للعناية بالبشرة والشعر والجسم، بتركيبات طبيعية وآمنة — من غير بارابين أو مواد ضارة.
           </p>
-          <div className="flex items-center gap-2.5">
+          <div className="mt-6 flex items-center gap-2.5">
             <a href={SITE_CONTACT.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Eco Bel على فيسبوك" className="social">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.5 9.88v-6.99H7.9V12h2.6V9.8c0-2.56 1.53-3.98 3.87-3.98 1.12 0 2.3.2 2.3.2v2.5h-1.3c-1.28 0-1.68.8-1.68 1.61V12h2.86l-.46 2.89h-2.4v6.99A10 10 0 0 0 22 12Z" /></svg>
             </a>
@@ -47,36 +51,35 @@ export default function Footer({ initialCategories = null }: { initialCategories
           </div>
         </div>
 
-        <nav aria-label="روابط سريعة">
-          <ColumnTitle>روابط سريعة</ColumnTitle>
-          <ul className="flex flex-col gap-2.5 text-body-sm">
-            <li><Link href="/about" className={linkClass}>عن الشركة</Link></li>
+        <nav aria-label="روابط سريعة" className="lg:col-span-2">
+          <ColumnTitle>المتجر</ColumnTitle>
+          <ul className="flex flex-col gap-3 text-body-sm">
             <li><Link href="/products" className={linkClass}>كل المنتجات</Link></li>
-            <li><Link href="/track" className={linkClass}>تتبع طلبك</Link></li>
-            <li><Link href="/account" className={linkClass}>حسابي</Link></li>
+            <li><Link href="/products?offers=1" className={linkClass}>العروض</Link></li>
+            <li><Link href={ROUTINES_PATH} className={linkClass}>{ROUTINES_LABEL}</Link></li>
             <li><Link href="/wishlist" className={linkClass}>المفضلة</Link></li>
+            <li><Link href="/about" className={linkClass}>عن الشركة</Link></li>
           </ul>
         </nav>
 
-        <nav aria-label="الفئات">
+        <nav aria-label="الفئات" className="lg:col-span-3">
           <ColumnTitle>الفئات</ColumnTitle>
-          <ul className="flex flex-col gap-2.5 text-body-sm">
+          <ul className="flex flex-col gap-3 text-body-sm">
             {categories.map((c) => (
               <li key={c.id}>
                 <Link href={`/products?category=${c.id}`} className={linkClass}>{c.name}</Link>
               </li>
             ))}
-            <li>
-              <Link href={ROUTINES_PATH} className={linkClass}>{ROUTINES_LABEL}</Link>
-            </li>
           </ul>
         </nav>
 
-        <div>
-          <ColumnTitle>تواصلي معنا</ColumnTitle>
+        <div className="lg:col-span-3">
+          <ColumnTitle>المساعدة والتواصل</ColumnTitle>
           <ul className="flex flex-col gap-3 text-body-sm">
+            <li><Link href="/track" className={linkClass}>تتبع طلبك</Link></li>
+            <li><Link href="/account" className={linkClass}>حسابي وطلباتي</Link></li>
             <li>
-              <a href={SITE_CONTACT.phoneHref} className={`flex items-center gap-2 ${linkClass}`}>
+              <a href={SITE_CONTACT.phoneHref} className={`inline-flex items-center gap-2 ${linkClass}`}>
                 <Icon name="phone" size={16} />
                 <span dir="ltr">{SITE_CONTACT.phone}</span>
               </a>
@@ -86,22 +89,23 @@ export default function Footer({ initialCategories = null }: { initialCategories
               {SITE_CONTACT.address}
             </li>
           </ul>
-          <div className="mt-6">
-            <span className="block text-label font-bold text-surface mb-2">طريقة الدفع</span>
-            <span className="inline-flex items-center gap-1.5 rounded bg-primary px-2.5 py-1 text-label text-surface">
-              <Icon name="cash" size={15} />
-              الدفع عند الاستلام
-            </span>
+          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-canvas/25 px-3.5 py-1.5 text-label text-canvas">
+            <Icon name="cash" size={16} />
+            الدفع عند الاستلام
           </div>
         </div>
       </div>
 
-      <div className="border-t border-surface/15">
-        <div className="page-container py-5 text-label flex flex-col sm:flex-row gap-2 justify-between text-surface/80">
-          <span>© {new Date().getFullYear()} جميع الحقوق محفوظة لـ Eco Bel</span>
+      <div className="border-t border-canvas/15">
+        <div className="page-container py-6 text-label flex flex-col sm:flex-row gap-3 justify-between text-canvas/70">
+          <span className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <span>© {new Date().getFullYear()} Eco Bel — جميع الحقوق محفوظة</span>
+            <Link href="/privacy" className={linkClass}>سياسة الخصوصية</Link>
+            {privacyControls && <PrivacyPreferencesLink className={`${linkClass} underline`} />}
+          </span>
           <span className="flex items-center gap-1.5">
-            <Icon name="truck" size={14} />
-            شحن مجاني للطلبات فوق {FREE_SHIPPING_THRESHOLD.toLocaleString('ar-EG')} ج.م
+            <Icon name="truck" size={15} />
+            شحن لكل المحافظات — مجاني فوق {FREE_SHIPPING_THRESHOLD.toLocaleString('ar-EG')} ج.م
           </span>
         </div>
       </div>

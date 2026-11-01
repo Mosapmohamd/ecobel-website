@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { catalogApi, type BundleOffer } from '@/lib/api';
 import { useCart } from '@/lib/cart';
+import { pixel } from '@/lib/analytics';
 import { useToast } from '@/lib/toast';
 import { egp } from '@/lib/constants';
 import ProductImage from './ProductImage';
@@ -45,7 +46,7 @@ export default function BundleOfferCard({ promotionId, className = '' }: { promo
     <section aria-label={`عرض ${offer.name}`} className={`rounded border-2 border-brand-deep bg-surface p-4 sm:p-5 ${className}`} data-testid="bundle-offer">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <span className="badge bg-brand-deep text-surface">{offer.badge_text || 'باقة'}</span>
+          <span className="badge bg-accent text-on-accent">{offer.badge_text || 'باقة'}</span>
           <h2 className="mt-2 text-title font-bold font-display leading-snug">{offer.name}</h2>
           <p className="text-body-sm text-ink-secondary">{offer.summary}</p>
           {offer.description && <p className="mt-1 text-body-sm text-ink-muted">{offer.description}</p>}
@@ -70,6 +71,8 @@ function useAddBundle(offer: BundleOffer) {
   const toast = useToast();
   return (items: { productId: string; quantity: number }[]) => {
     addBundle(offer.id, items);
+    const price = new Map(offer.products.map((p) => [p.product.id, p.product.price]));
+    pixel.addToCart(items.map((i) => ({ id: i.productId, quantity: i.quantity, price: price.get(i.productId) ?? 0 })), offer.bundle_price);
     toast.show(`اتضافت «${offer.name}» للسلة`, { action: { label: 'عرض السلة', href: '/cart' } });
   };
 }
@@ -84,9 +87,9 @@ function FixedBundle({ offer }: { offer: BundleOffer }) {
         {offer.products.map(({ product, quantity }) => (
           <li key={product.id} className="flex items-center gap-3">
             <Link href={`/products/${product.id}`} className="relative w-12 h-12 rounded overflow-hidden flex-none border border-line bg-surface-tint" tabIndex={-1} aria-hidden="true">
-              <ProductImage src={product.image_url} alt="" sizes="48px" />
+              <ProductImage src={product.image_url} alt="" sizes="48px" fit="contain" />
             </Link>
-            <Link href={`/products/${product.id}`} className="flex-1 min-w-0 text-body font-bold truncate hover:text-primary">{product.name}</Link>
+            <Link href={`/products/${product.id}`} className="flex-1 min-w-0 text-body font-bold truncate hover:text-primary-ink">{product.name}</Link>
             <span className="flex-none text-body-sm text-ink-muted">× {quantity.toLocaleString('ar-EG')}</span>
             <span className="flex-none text-body-sm text-ink-muted">{egp(product.price * quantity)}</span>
           </li>
@@ -141,7 +144,7 @@ function ChooseBundle({ offer }: { offer: BundleOffer }) {
           return (
             <li key={product.id} className="flex items-center gap-3 py-2">
               <span className="relative w-12 h-12 rounded overflow-hidden flex-none border border-line bg-surface-tint" aria-hidden="true">
-                <ProductImage src={product.image_url} alt="" sizes="48px" />
+                <ProductImage src={product.image_url} alt="" sizes="48px" fit="contain" />
               </span>
               <span className="flex-1 min-w-0">
                 <span className="block text-body font-bold truncate">{product.name}</span>
