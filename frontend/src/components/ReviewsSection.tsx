@@ -109,7 +109,7 @@ export default function ReviewsSection({
           {summary && summary.review_count > 0 ? (
             <>
               <div className="flex items-baseline gap-2">
-                <span className="font-display text-[44px] font-bold leading-none text-primary-ink">{summary.average_rating.toFixed(1)}</span>
+                <span className="font-display text-[44px] font-semibold leading-none text-ink tabular">{summary.average_rating.toFixed(1)}</span>
                 <span className="text-body-sm text-ink-muted">من 5</span>
               </div>
               <div className="mt-2"><Stars value={summary.average_rating} size={18} /></div>

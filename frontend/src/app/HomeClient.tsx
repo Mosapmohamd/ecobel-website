@@ -17,7 +17,7 @@ import { HOME_OFFERS_SHOWN, HOME_PROMOTIONS_SHOWN, ROUTINES_PATH } from '@/lib/c
 import { HERO_SLIDES, buildHeroSlides } from '@/lib/heroSlides';
 
 type Tone = 'surface' | 'tint';
-const productGrid = 'grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6';
+const productGrid = 'grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 lg:gap-x-6 lg:gap-y-10';
 
 export interface HomeData {
   categories: Category[];
@@ -113,10 +113,12 @@ export default function HomeClient({
     'reviews',
   ];
   const toneOf = (key: string): Tone => (shownSections.indexOf(key) % 2 === 0 ? 'tint' : 'surface');
-  const bg = (t: Tone) => (t === 'tint' ? 'bg-surface-tint' : 'bg-surface');
+  const bg = (t: Tone) => (t === 'tint' ? 'bg-canvas' : 'bg-surface');
 
   return (
     <div>
+      {/* The banners are images, so the page's heading is for screen readers and search engines. */}
+      <h1 className="sr-only">Eco Bel — منتجات طبيعية للعناية بالبشرة والشعر والجسم</h1>
       <HeroCarousel slides={heroSlides} />
 
       <TrustStrip />
@@ -140,7 +142,7 @@ export default function HomeClient({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6" aria-busy="true">
                 <span className="sr-only" role="status">جاري تحميل العروض...</span>
                 {Array.from({ length: 3 }, (_, i) => (
-                  <div key={i} className="card h-56 animate-pulse motion-reduce:animate-none bg-surface-tint" aria-hidden="true" />
+                  <div key={i} className="h-56 rounded-md animate-pulse motion-reduce:animate-none bg-surface-tint" aria-hidden="true" />
                 ))}
               </div>
             ) : promoError ? (
@@ -186,6 +188,7 @@ export default function HomeClient({
               id="home-featured"
               kicker="مختارات Eco Bel"
               title="منتجات مختارة لكِ"
+              description="اختيارات فريقنا من أكتر المنتجات اللي بنحبها ونرشحها."
               link={{ href: '/products', label: 'مشاهدة الكل' }}
             />
             {loading ? (

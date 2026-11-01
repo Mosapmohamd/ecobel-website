@@ -11,7 +11,7 @@ export function ProductImageFallback() {
   return (
     <div
       className="absolute inset-0 flex items-center justify-center"
-      style={{ background: 'linear-gradient(160deg, var(--color-surface-tint) 0%, var(--color-surface-muted) 100%)' }}
+      style={{ background: 'var(--color-surface-tint)' }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo/ecobel-mark-black.png" alt="" style={{ width: '32%', height: 'auto', opacity: 0.16 }} />
@@ -28,6 +28,7 @@ export default function ProductImage({
   alt,
   sizes = '(max-width: 768px) 50vw, 25vw',
   preload = false,
+  fit = 'cover',
 }: {
   src?: string | null;
   /** The product's name where the photo is the content; "" where the name is already next to it. */
@@ -35,6 +36,9 @@ export default function ProductImage({
   sizes?: string;
   /** Only for the one above-the-fold photo of a page (product detail). */
   preload?: boolean;
+  /** `contain`: the whole packshot inset on its sand well (labels never
+   * cropped); white photo backgrounds blend into the sand. */
+  fit?: 'cover' | 'contain';
 }) {
   const resolved = resolveImageUrl(src);
   const [state, setState] = useState<{ src: string; status: 'loaded' | 'failed' } | null>(null);
@@ -47,16 +51,22 @@ export default function ProductImage({
       {status === 'loading' && (
         <div aria-hidden="true" className="absolute inset-0 bg-surface-tint animate-pulse motion-reduce:animate-none" />
       )}
-      <Image
-        src={resolved}
-        alt={alt}
-        fill
-        sizes={sizes}
-        preload={preload}
-        style={{ objectFit: 'cover' }}
-        onLoad={() => setState({ src: resolved, status: 'loaded' })}
-        onError={() => setState({ src: resolved, status: 'failed' })}
-      />
+      {/* `contain`: the sand backdrop sits in the image's own stacking
+          context, so the multiply blend works even inside transformed
+          (zoom) wrappers. */}
+      <div className={fit === 'contain' ? `absolute inset-0 ${status === 'loaded' ? 'bg-surface-tint' : ''}` : 'contents'}>
+        <Image
+          src={resolved}
+          alt={alt}
+          fill
+          sizes={sizes}
+          preload={preload}
+          className={fit === 'contain' ? 'mix-blend-multiply p-[7%]' : undefined}
+          style={{ objectFit: fit }}
+          onLoad={() => setState({ src: resolved, status: 'loaded' })}
+          onError={() => setState({ src: resolved, status: 'failed' })}
+        />
+      </div>
     </>
   );
 }

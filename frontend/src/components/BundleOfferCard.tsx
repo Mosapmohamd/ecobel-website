@@ -87,7 +87,7 @@ function FixedBundle({ offer }: { offer: BundleOffer }) {
         {offer.products.map(({ product, quantity }) => (
           <li key={product.id} className="flex items-center gap-3">
             <Link href={`/products/${product.id}`} className="relative w-12 h-12 rounded overflow-hidden flex-none border border-line bg-surface-tint" tabIndex={-1} aria-hidden="true">
-              <ProductImage src={product.image_url} alt="" sizes="48px" />
+              <ProductImage src={product.image_url} alt="" sizes="48px" fit="contain" />
             </Link>
             <Link href={`/products/${product.id}`} className="flex-1 min-w-0 text-body font-bold truncate hover:text-primary-ink">{product.name}</Link>
             <span className="flex-none text-body-sm text-ink-muted">× {quantity.toLocaleString('ar-EG')}</span>
@@ -144,7 +144,7 @@ function ChooseBundle({ offer }: { offer: BundleOffer }) {
           return (
             <li key={product.id} className="flex items-center gap-3 py-2">
               <span className="relative w-12 h-12 rounded overflow-hidden flex-none border border-line bg-surface-tint" aria-hidden="true">
-                <ProductImage src={product.image_url} alt="" sizes="48px" />
+                <ProductImage src={product.image_url} alt="" sizes="48px" fit="contain" />
               </span>
               <span className="flex-1 min-w-0">
                 <span className="block text-body font-bold truncate">{product.name}</span>

@@ -34,7 +34,7 @@ function validateCheckout(f: Record<CheckoutField, string>): FieldErrors<Checkou
 
 function Panel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded border p-5 sm:p-6 ${className}`} style={{ background: 'var(--color-surface)', borderColor: 'var(--color-line)' }}>
+    <section className={`rounded-md border border-line bg-surface p-5 sm:p-7 ${className}`}>
       {children}
     </section>
   );
@@ -43,7 +43,7 @@ function Panel({ children, className = '' }: { children: React.ReactNode; classN
 function Steps({ current }: { current: 1 | 2 }) {
   const steps = ['السلة والبيانات', 'تأكيد الطلب'];
   return (
-    <ol className="flex items-center gap-3 text-[13px] font-bold">
+    <ol className="flex items-center gap-3 text-[13px] font-semibold">
       {steps.map((label, i) => {
         const n = (i + 1) as 1 | 2;
         const done = n < current;
@@ -226,12 +226,12 @@ export default function CartPage() {
       <div className="mx-auto max-w-xl px-5 py-16">
         <div className="flex justify-center mb-8"><Steps current={2} /></div>
         <Panel className="text-center !p-10">
-          <span className="mx-auto mb-5 w-16 h-16 rounded-full flex items-center justify-center" style={{ background: 'var(--color-surface-tint)', color: 'var(--color-success)' }}>
+          <span className="mx-auto mb-5 w-16 h-16 rounded-full flex items-center justify-center bg-sage-light text-success">
             <Icon name="checkCircle" size={34} />
           </span>
-          <h1 className="text-[30px] mb-2">تم استلام طلبك بنجاح!</h1>
+          <h1 className="text-headline-md mb-2">تم استلام طلبك بنجاح!</h1>
           <p className="text-[14px] mb-1" style={{ color: 'var(--color-ink-muted)' }}>رقم طلبك</p>
-          <p className="text-[22px] font-bold mb-4" style={{ color: 'var(--color-primary-ink)' }} dir="ltr">{confirmedOrder.order_number}</p>
+          <p className="inline-block rounded bg-surface-tint px-4 py-2 font-display text-headline-sm font-semibold mb-5 tabular" dir="ltr">{confirmedOrder.order_number}</p>
           <p className="text-[14px] leading-relaxed mb-8" style={{ color: 'var(--color-ink-secondary)' }}>
             شكرًا لثقتك في Eco Bel. احتفظي برقم الطلب مع رقم تليفونك عشان تقدري تتابعي حالة الطلب.
           </p>
@@ -255,7 +255,7 @@ export default function CartPage() {
         <span className="mx-auto mb-5 w-16 h-16 rounded-full flex items-center justify-center" style={{ background: 'var(--color-surface-tint)', color: 'var(--color-primary-ink)' }}>
           <Icon name="bag" size={30} />
         </span>
-        <h1 className="text-[28px] mb-2">السلة فاضية</h1>
+        <h1 className="text-headline-md mb-2">السلة فاضية</h1>
         <p style={{ color: 'var(--color-ink-muted)' }} className="mb-7">لسه ما ضفتيش حاجة للسلة.</p>
         <Link href="/products" className="btn btn-primary">تسوقي الآن</Link>
       </div>
@@ -264,11 +264,11 @@ export default function CartPage() {
 
   return (
     <div>
-      <div style={{ background: 'var(--color-surface-tint)', borderColor: 'var(--color-line)' }} className="border-b">
-        <div className="page-container py-10 flex flex-col md:flex-row md:items-end md:justify-between gap-5">
+      <div className="bg-surface-tint">
+        <div className="page-container py-10 lg:py-12 flex flex-col md:flex-row md:items-end md:justify-between gap-5">
           <div>
             <span className="kicker">خطوة واحدة نحو العناية الطبيعية</span>
-            <h1 className="text-[30px] lg:text-[40px] leading-tight">سلة المشتريات وإتمام الطلب</h1>
+            <h1 className="text-headline-md lg:text-headline-lg font-semibold">سلة المشتريات وإتمام الطلب</h1>
             <p className="mt-2 text-[14.5px]" style={{ color: 'var(--color-ink-muted)' }}>
               راجعي منتجاتك، أكدي عنوان التوصيل، وادفعي عند الاستلام.
             </p>
@@ -277,16 +277,16 @@ export default function CartPage() {
         </div>
       </div>
 
-      <div className="page-container py-10 grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-8 items-start">
+      <div className="page-container py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-6 lg:gap-10 items-start">
         {/* Delivery details */}
         <div className="flex flex-col gap-6 order-2 lg:order-1">
           <Panel>
             <div className="flex items-center gap-3 mb-6">
-              <span className="w-10 h-10 rounded-full flex items-center justify-center flex-none" style={{ background: 'var(--color-surface-tint)', color: 'var(--color-primary-ink)' }}>
+              <span className="w-11 h-11 rounded-full flex items-center justify-center flex-none bg-sage-light text-primary-ink">
                 <Icon name="truck" size={20} />
               </span>
               <div>
-                <h2 className="text-[22px] leading-tight">بيانات التوصيل</h2>
+                <h2 className="text-headline-sm">بيانات التوصيل</h2>
                 <p className="text-[13px]" style={{ color: 'var(--color-ink-muted)' }}>اكتبي العنوان بالتفصيل عشان الشحنة توصل أسرع.</p>
               </div>
             </div>
@@ -376,8 +376,8 @@ export default function CartPage() {
           </Panel>
 
           <Panel>
-            <h2 className="text-[20px] mb-4">طريقة الدفع</h2>
-            <div className="flex items-start gap-3 rounded border p-4" style={{ borderColor: 'var(--color-primary-dark)', background: 'var(--color-primary-light)' }}>
+            <h2 className="text-headline-sm mb-4">طريقة الدفع</h2>
+            <div className="flex items-start gap-3 rounded border-2 border-ink bg-surface-tint p-4">
               <span className="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center flex-none" style={{ background: 'var(--color-primary)', color: 'var(--color-on-primary)' }}>
                 <Icon name="check" size={12} strokeWidth={3} />
               </span>
@@ -392,8 +392,8 @@ export default function CartPage() {
         {/* Cart + summary */}
         <div className="flex flex-col gap-6 order-1 lg:order-2 lg:sticky lg:top-24">
           <Panel>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-[22px] leading-tight">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-4">
+              <h2 className="text-headline-sm">
                 محتويات السلة{' '}
                 <span className="text-[14px] font-normal" style={{ color: 'var(--color-ink-muted)', fontFamily: 'var(--font-body)' }}>
                   ({itemCount.toLocaleString('ar-EG')} قطعة)
@@ -403,11 +403,11 @@ export default function CartPage() {
                 <button
                   type="button"
                   onClick={() => setConfirmClear(true)}
-                  className="text-[13px] font-bold transition-colors text-ink-muted hover:text-error"
+                  className="min-h-11 text-[13px] font-semibold transition-colors text-ink-muted hover:text-error"
                 >
                   إفراغ السلة
                 </button>
-                <Link href="/products" className="text-[13px] font-bold link-underline" style={{ color: 'var(--color-primary-ink)' }}>
+                <Link href="/products" className="text-[13px] font-semibold link-underline text-ink">
                   متابعة التسوق
                 </Link>
               </div>
@@ -467,17 +467,17 @@ export default function CartPage() {
                 }
                 return (
                   <li key={line.productId} className="flex gap-3 py-4 border-b border-line last:border-b-0">
-                    <Link href={`/products/${line.productId}`} tabIndex={-1} aria-hidden="true" className="relative w-20 h-20 rounded overflow-hidden flex-none border border-line bg-surface-tint">
-                      <ProductImage src={product?.image_url} alt="" sizes="80px" />
+                    <Link href={`/products/${line.productId}`} tabIndex={-1} aria-hidden="true" className="relative w-20 h-20 sm:w-[88px] sm:h-[88px] rounded overflow-hidden flex-none bg-surface-tint">
+                      <ProductImage src={product?.image_url} alt="" sizes="80px" fit="contain" />
                     </Link>
                     <div className="flex-1 min-w-0 flex flex-col">
                       <div className="flex items-start justify-between gap-2">
-                        <Link href={`/products/${line.productId}`} className="font-bold text-body leading-snug line-clamp-2">{name}</Link>
+                        <Link href={`/products/${line.productId}`} className="font-display font-semibold text-title leading-snug line-clamp-2 rounded hover:text-primary-ink transition-colors">{name}</Link>
                         <button
                           type="button"
                           onClick={() => removeWithUndo(line, name)}
                           aria-label={`حذف ${name}`}
-                          className="flex-none p-1 transition-colors text-ink-muted hover:text-error"
+                          className="icon-btn -mt-2 -ml-2 text-ink-muted hover:!text-error"
                         >
                           <Icon name="trash" size={17} />
                         </button>
@@ -498,20 +498,20 @@ export default function CartPage() {
                         </p>
                       )}
                       <div className="mt-auto pt-2 flex items-center justify-between gap-2">
-                        <div className="flex items-center border border-line rounded">
+                        <div className="flex items-center border border-line-strong rounded bg-surface">
                           <button
                             type="button"
-                            className="w-9 h-9 flex items-center justify-center disabled:opacity-40"
+                            className="w-11 h-11 flex items-center justify-center rounded-r hover:bg-surface-tint transition-colors disabled:opacity-40"
                             aria-label={`زيادة كمية ${name}`}
                             disabled={line.quantity >= maxQty}
                             onClick={() => setQuantity(line.productId, line.quantity + 1)}
                           >
                             <Icon name="plus" size={14} />
                           </button>
-                          <span className="w-8 text-center text-body font-bold">{line.quantity.toLocaleString('ar-EG')}</span>
+                          <span className="w-8 text-center text-body font-semibold tabular">{line.quantity.toLocaleString('ar-EG')}</span>
                           <button
                             type="button"
-                            className="w-9 h-9 flex items-center justify-center"
+                            className="w-11 h-11 flex items-center justify-center rounded-l hover:bg-surface-tint transition-colors"
                             aria-label={line.quantity === 1 ? `حذف ${name}` : `تقليل كمية ${name}`}
                             onClick={() => (line.quantity === 1 ? removeWithUndo(line, name) : setQuantity(line.productId, line.quantity - 1))}
                           >
@@ -520,7 +520,7 @@ export default function CartPage() {
                         </div>
                         {!q.issue && (
                           <span className="text-left">
-                            <span className={`block font-bold text-body ${q.unit_price < q.regular_unit_price ? 'text-brand-deep' : ''}`}>{egp(q.line_total)}</span>
+                            <span className={`block font-semibold text-body tabular ${q.unit_price < q.regular_unit_price ? 'text-sale' : ''}`}>{egp(q.line_total)}</span>
                             {q.unit_price < q.regular_unit_price && (
                               <span className="block text-body-sm line-through text-ink-muted">{egp(q.regular_unit_price * q.quantity)}</span>
                             )}
@@ -566,7 +566,7 @@ export default function CartPage() {
           </Panel>
 
           <Panel>
-            <label htmlFor="co-coupon" className="block text-[13px] font-bold mb-2">كود الخصم</label>
+            <label htmlFor="co-coupon" className="block text-label font-semibold mb-2">كود الخصم</label>
             {appliedCoupon?.valid ? (
               <div role="status" className="flex items-center justify-between gap-2 rounded border px-3 py-2.5" style={{ borderColor: 'var(--color-success)', background: 'var(--color-surface-tint)' }}>
                 <span className="flex items-center gap-2 text-[13.5px] min-w-0">
@@ -627,8 +627,8 @@ export default function CartPage() {
                 </span>
               </div>
               <div className="flex justify-between items-baseline pt-3 mt-1 border-t" style={{ borderColor: 'var(--color-line)' }}>
-                <span className="font-bold">الإجمالي النهائي</span>
-                <span className="text-[24px] font-bold" style={{ color: 'var(--color-primary-ink)' }}>{egp(total)}</span>
+                <span className="font-semibold">الإجمالي النهائي</span>
+                <span className="font-display text-headline-sm font-semibold text-ink tabular">{egp(total)}</span>
               </div>
               {(quote?.total_savings ?? 0) > 0 && (
                 <div className="flex justify-between text-[13px]" style={{ color: 'var(--color-success)' }}>
@@ -657,9 +657,9 @@ export default function CartPage() {
             )}
 
             <div className="mt-5 pt-4 border-t grid grid-cols-3 gap-2 text-center text-[12px]" style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-secondary)' }}>
-              <span className="flex flex-col items-center gap-1"><Icon name="leaf" size={18} style={{ color: 'var(--color-success)' }} />مكونات طبيعية</span>
-              <span className="flex flex-col items-center gap-1"><Icon name="return" size={18} style={{ color: 'var(--color-success)' }} />استبدال 14 يوم</span>
-              <span className="flex flex-col items-center gap-1"><Icon name="cash" size={18} style={{ color: 'var(--color-success)' }} />الدفع عند الاستلام</span>
+              <span className="flex flex-col items-center gap-1.5"><Icon name="leaf" size={19} className="text-primary-ink" />مكونات طبيعية</span>
+              <span className="flex flex-col items-center gap-1.5"><Icon name="return" size={19} className="text-primary-ink" />استبدال 14 يوم</span>
+              <span className="flex flex-col items-center gap-1.5"><Icon name="cash" size={19} className="text-primary-ink" />الدفع عند الاستلام</span>
             </div>
           </Panel>
         </div>

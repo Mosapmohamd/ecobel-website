@@ -20,7 +20,7 @@ const SORT_LABELS: Record<ProductSort, string> = {
   price_desc: 'السعر: من الأعلى للأقل',
   name: 'الاسم (أ - ي)',
 };
-const grid = 'grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6';
+const grid = 'grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 lg:gap-x-6 lg:gap-y-10';
 
 const num = (v: string | null) => (v && !Number.isNaN(Number(v)) && Number(v) >= 0 ? Number(v) : undefined);
 
@@ -42,13 +42,9 @@ export interface CatalogInitial {
   routineMatch: { q: string; routines: Routine[] } | null;
 }
 
-function chipClass(active: boolean) {
-  return `inline-flex items-center gap-1.5 h-10 px-4 rounded border text-label-lg font-bold whitespace-nowrap transition-colors ${
-    active
-      ? 'bg-primary border-primary-dark text-on-primary'
-      : 'bg-surface border-line text-ink-secondary hover:border-primary hover:text-primary-ink'
-  }`;
-}
+/** Category pill (`.chip` in globals.css); the selected one is marked with
+ * aria-current, which also styles it. */
+const CHIP = 'chip flex-none';
 
 function ProductsContent({ initial }: { initial: CatalogInitial | null }) {
   const query = useCatalogQuery();
@@ -144,14 +140,14 @@ function ProductsContent({ initial }: { initial: CatalogInitial | null }) {
 
   return (
     <div>
-      <section className="border-b border-line bg-surface-tint">
-        <div className="page-container py-8">
-          <nav aria-label="مسار التصفح" className="flex flex-wrap items-center gap-1.5 text-body-sm text-ink-muted mb-3">
-            <Link href="/" className="hover:text-primary-ink transition-colors">الرئيسية</Link>
+      <section className="bg-surface-tint">
+        <div className="page-container pt-6 pb-10 lg:pt-8 lg:pb-14">
+          <nav aria-label="مسار التصفح" className="flex flex-wrap items-center gap-1.5 text-body-sm text-ink-muted mb-6">
+            <Link href="/" className="rounded hover:text-ink transition-colors">الرئيسية</Link>
             <Icon name="chevronLeft" size={14} />
             {activeCategory || query.q || query.onOffer || query.promotion ? (
               <>
-                <Link href="/products" className="hover:text-primary-ink transition-colors">كل المنتجات</Link>
+                <Link href="/products" className="rounded hover:text-ink transition-colors">كل المنتجات</Link>
                 <Icon name="chevronLeft" size={14} />
                 <span className="text-ink" aria-current="page">{query.q ? 'البحث' : title}</span>
               </>
@@ -159,16 +155,16 @@ function ProductsContent({ initial }: { initial: CatalogInitial | null }) {
               <span className="text-ink" aria-current="page">كل المنتجات</span>
             )}
           </nav>
-          <h1 className="text-headline-md lg:text-headline-lg">{title}</h1>
+          <h1 className="text-headline-md lg:text-display font-semibold text-start">{title}</h1>
           {query.promotion && (
-            <p className="mt-1 text-body text-brand-deep font-bold">
+            <p className="mt-2 text-body text-clay font-semibold">
               {activePromotion ? activePromotion.summary : 'العرض ده مش متاح دلوقتي'}
               {' · '}
               <Link href={`/products${toSearch({ ...query, promotion: undefined, page: 1 })}`} className="link-underline text-ink-muted font-normal">كل المنتجات</Link>
             </p>
           )}
           {page && (
-            <p className="mt-1 text-body-sm text-ink-muted" role="status">
+            <p className="mt-2 text-body text-ink-muted tabular" role="status">
               {page.total.toLocaleString('ar-EG')} منتج
               {matchedRoutines.length > 0 && ` و${matchedRoutines.length.toLocaleString('ar-EG')} روتين`}
             </p>
@@ -176,28 +172,28 @@ function ProductsContent({ initial }: { initial: CatalogInitial | null }) {
         </div>
       </section>
 
-      <div className="page-container py-8">
+      <div className="page-container py-8 lg:py-10">
         {activePromotion?.type === 'bundle' && <BundleOfferCard promotionId={activePromotion.id} className="mb-8 max-w-2xl" />}
-        <nav aria-label="الفئات" className="flex gap-2 overflow-x-auto scrollbar-hide -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap mb-6">
-          <Link href={`/products${toSearch({ q: query.q })}`} className={chipClass(!query.categoryId)} aria-current={!query.categoryId ? 'page' : undefined}>
+        <nav aria-label="الفئات" className="flex gap-2 overflow-x-auto scrollbar-hide -mx-5 px-5 md:-mx-8 md:px-8 lg:mx-0 lg:px-0 lg:flex-wrap py-1 mb-6">
+          <Link href={`/products${toSearch({ q: query.q })}`} className={CHIP} aria-current={!query.categoryId ? 'page' : undefined}>
             الكل
-            {totalAll > 0 && <span className="text-label font-medium">({totalAll.toLocaleString('ar-EG')})</span>}
+            {totalAll > 0 && <span className="chip-count tabular">{totalAll.toLocaleString('ar-EG')}</span>}
           </Link>
           {categories.map((c) => (
             <Link
               key={c.id}
               href={`/products${toSearch({ categoryId: c.id, q: query.q })}`}
-              className={chipClass(query.categoryId === c.id)}
+              className={CHIP}
               aria-current={query.categoryId === c.id ? 'page' : undefined}
             >
               {c.name}
-              <span className="text-label font-medium">({c.product_count.toLocaleString('ar-EG')})</span>
+              <span className="chip-count tabular">{c.product_count.toLocaleString('ar-EG')}</span>
             </Link>
           ))}
           {routineCount > 0 && (
-            <Link href={ROUTINES_PATH} className={chipClass(false)}>
+            <Link href={ROUTINES_PATH} className={CHIP}>
               {ROUTINES_LABEL}
-              <span className="text-label font-medium">({routineCount.toLocaleString('ar-EG')})</span>
+              <span className="chip-count tabular">{routineCount.toLocaleString('ar-EG')}</span>
             </Link>
           )}
         </nav>
@@ -215,8 +211,12 @@ function ProductsContent({ initial }: { initial: CatalogInitial | null }) {
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setAttempt((n) => n + 1)}>حاولي تاني</button>
           </div>
         ) : (!page || page.items.length === 0) && matchedRoutines.length === 0 ? (
-          <div className="text-center py-16">
-            <p className="text-body text-ink-muted mb-5">
+          <div className="flex flex-col items-center text-center py-16 lg:py-24">
+            <span className="mb-5 w-16 h-16 rounded-full bg-surface-tint flex items-center justify-center text-ink-muted">
+              <Icon name="search" size={26} />
+            </span>
+            <p className="text-title font-semibold text-ink mb-1">مفيش نتايج</p>
+            <p className="text-body text-ink-muted mb-6">
               {query.q ? `مفيش منتجات مطابقة لـ "${query.q}".` : 'مفيش منتجات مطابقة للاختيارات دي.'}
             </p>
             <Link href="/products" className="btn btn-secondary">عرض كل المنتجات</Link>
@@ -285,13 +285,13 @@ function Filters({ query, onApply, hasFilters }: { query: Query; onApply: (c: Pa
   }
 
   return (
-    <div className="mb-6 rounded bg-surface-tint p-4 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6">
-      <label className="flex items-center gap-2 text-body-sm">
-        <span className="flex-none font-bold text-ink-secondary">ترتيب حسب</span>
+    <div className="mb-8 py-4 border-y border-line flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-8">
+      <label className="flex items-center gap-3 text-body-sm">
+        <span className="flex-none font-semibold text-ink">ترتيب حسب</span>
         <select
           value={query.sort}
           onChange={(e) => onApply({ sort: e.target.value as ProductSort })}
-          className="input !w-auto !py-2 !text-body-sm flex-1 lg:flex-none"
+          className="input !w-auto !min-h-11 !py-2 !text-body-sm flex-1 lg:flex-none"
         >
           {(Object.keys(SORT_LABELS) as ProductSort[]).map((k) => (
             <option key={k} value={k}>{SORT_LABELS[k]}</option>
@@ -300,21 +300,21 @@ function Filters({ query, onApply, hasFilters }: { query: Query; onApply: (c: Pa
       </label>
 
       <form onSubmit={applyPrice} noValidate className="flex flex-wrap items-center gap-2 text-body-sm">
-        <span className="font-bold text-ink-secondary">السعر</span>
-        <input type="number" inputMode="numeric" min={0} placeholder="من" value={min} onChange={(e) => setMin(e.target.value)} aria-label="أقل سعر بالجنيه" {...errorProps('price-err', priceError)} className="input !w-24 !py-2 !text-body-sm text-center" />
+        <span className="font-semibold text-ink">السعر</span>
+        <input type="number" inputMode="numeric" min={0} placeholder="من" value={min} onChange={(e) => setMin(e.target.value)} aria-label="أقل سعر بالجنيه" {...errorProps('price-err', priceError)} className="input !w-24 !min-h-11 !py-2 !text-body-sm text-center" />
         <span className="text-ink-muted">—</span>
-        <input type="number" inputMode="numeric" min={0} placeholder="إلى" value={max} onChange={(e) => setMax(e.target.value)} aria-label="أعلى سعر بالجنيه" {...errorProps('price-err', priceError)} className="input !w-24 !py-2 !text-body-sm text-center" />
+        <input type="number" inputMode="numeric" min={0} placeholder="إلى" value={max} onChange={(e) => setMax(e.target.value)} aria-label="أعلى سعر بالجنيه" {...errorProps('price-err', priceError)} className="input !w-24 !min-h-11 !py-2 !text-body-sm text-center" />
         <span className="text-ink-muted">ج.م</span>
-        <button type="submit" className="btn btn-primary btn-sm !min-h-10">تطبيق</button>
+        <button type="submit" className="btn btn-secondary btn-sm">تطبيق</button>
         {priceError && <p id="price-err" role="alert" className="basis-full text-[12px] text-error">{priceError}</p>}
       </form>
 
-      <label className="flex items-center gap-2 text-body-sm font-bold text-ink-secondary cursor-pointer">
+      <label className="flex items-center gap-2.5 min-h-11 text-body-sm font-semibold text-ink cursor-pointer">
         <input
           type="checkbox"
           checked={query.onOffer}
           onChange={(e) => onApply({ onOffer: e.target.checked })}
-          className="w-4 h-4 accent-[var(--color-primary-dark)]"
+          className="w-5 h-5 accent-[var(--color-primary)]"
         />
         العروض فقط
       </label>
@@ -323,8 +323,9 @@ function Filters({ query, onApply, hasFilters }: { query: Query; onApply: (c: Pa
         <button
           type="button"
           onClick={() => onApply({ minPrice: undefined, maxPrice: undefined, onOffer: false, sort: 'newest' })}
-          className="lg:mr-auto self-start text-body-sm underline text-ink-muted hover:text-primary-ink transition-colors"
+          className="lg:mr-auto self-start inline-flex items-center gap-1.5 min-h-11 text-body-sm font-semibold underline text-ink-secondary hover:text-ink transition-colors"
         >
+          <Icon name="close" size={15} />
           إعادة تعيين الفلاتر
         </button>
       )}
@@ -335,14 +336,14 @@ function Filters({ query, onApply, hasFilters }: { query: Query; onApply: (c: Pa
 function Pagination({ current, pages, total, onPage }: { current: number; pages: number; total: number; onPage: (n: number) => void }) {
   const from = (current - 1) * PAGE_SIZE + 1;
   const to = Math.min(current * PAGE_SIZE, total);
-  const btn = 'min-w-10 h-10 px-3 rounded border text-label-lg font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
+  const btn = 'min-w-11 h-11 px-3 rounded-full border text-label-lg font-semibold tabular transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
   return (
-    <nav aria-label="صفحات النتائج" className="mt-10 pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-4">
-      <p className="text-body-sm text-ink-muted">
+    <nav aria-label="صفحات النتائج" className="mt-14 pt-8 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p className="text-body-sm text-ink-muted tabular">
         عرض {from.toLocaleString('ar-EG')}–{to.toLocaleString('ar-EG')} من {total.toLocaleString('ar-EG')} منتج
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={`${btn} border-line bg-surface`} disabled={current <= 1} onClick={() => onPage(current - 1)}>
+        <button type="button" className={`${btn} border-line bg-surface hover:border-ink`} disabled={current <= 1} onClick={() => onPage(current - 1)}>
           السابق
         </button>
         {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
@@ -350,13 +351,13 @@ function Pagination({ current, pages, total, onPage }: { current: number; pages:
             key={n}
             type="button"
             aria-current={n === current ? 'page' : undefined}
-            className={`${btn} ${n === current ? 'bg-primary border-primary-dark text-on-primary' : 'border-line bg-surface hover:border-primary'}`}
+            className={`${btn} ${n === current ? 'bg-primary border-primary text-on-primary' : 'border-line bg-surface hover:border-ink'}`}
             onClick={() => onPage(n)}
           >
             {n.toLocaleString('ar-EG')}
           </button>
         ))}
-        <button type="button" className={`${btn} border-line bg-surface`} disabled={current >= pages} onClick={() => onPage(current + 1)}>
+        <button type="button" className={`${btn} border-line bg-surface hover:border-ink`} disabled={current >= pages} onClick={() => onPage(current + 1)}>
           التالي
         </button>
       </div>

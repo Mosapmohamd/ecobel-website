@@ -26,13 +26,13 @@ function NavLink({ href, label, active }: { href: string; label: string; active:
       href={href}
       aria-current={active ? 'page' : undefined}
       className={`relative py-2 text-label-lg transition-colors ${
-        active ? 'font-bold text-primary-ink' : 'font-medium text-ink-secondary hover:text-ink'
+        active ? 'font-semibold text-ink' : 'font-medium text-ink-secondary hover:text-ink'
       }`}
     >
       {label}
       <span
         aria-hidden
-        className={`absolute bottom-0 inset-x-0 h-[2px] bg-primary origin-right transition-transform ${active ? 'scale-x-100' : 'scale-x-0'}`}
+        className={`absolute -bottom-0.5 inset-x-0 h-px bg-ink origin-right transition-transform duration-200 ${active ? 'scale-x-100' : 'scale-x-0'}`}
       />
     </Link>
   );
@@ -41,7 +41,10 @@ function NavLink({ href, label, active }: { href: string; label: string; active:
 function CountBadge({ n }: { n: number }) {
   if (n <= 0) return null;
   return (
-    <span className="absolute top-0.5 left-0.5 min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-full bg-primary text-on-primary text-[10px] font-bold leading-none">
+    <span
+      aria-hidden="true"
+      className="absolute top-1 left-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-primary text-on-primary text-[11px] font-semibold leading-none ring-2 ring-surface tabular"
+    >
       {n.toLocaleString('ar-EG')}
     </span>
   );
@@ -67,7 +70,8 @@ function CategoriesMenu({ categories }: { categories: Category[] }) {
     };
   }, [open]);
 
-  const itemClass = 'block px-4 py-2.5 text-body-sm text-ink-secondary transition-colors hover:bg-surface-tint hover:text-primary-ink';
+  const itemClass =
+    'flex items-center justify-between gap-3 rounded px-3 py-2.5 text-body-sm text-ink-secondary transition-colors hover:bg-surface-tint hover:text-ink';
 
   return (
     <div ref={ref} className="relative group h-full flex items-center" onMouseLeave={() => setOpen(false)}>
@@ -82,17 +86,20 @@ function CategoriesMenu({ categories }: { categories: Category[] }) {
         <Icon name="chevronDown" size={15} className={`transition-transform group-hover:rotate-180 ${open ? 'rotate-180' : ''}`} />
       </button>
       <div
-        className={`absolute top-full right-0 z-20 w-60 pt-2 ${open ? 'block' : 'hidden'} group-hover:block group-focus-within:block`}
+        className={`absolute top-full right-0 z-50 w-64 pt-3 ${open ? 'block' : 'hidden'} group-hover:block group-focus-within:block`}
         onClick={(e) => (e.target as HTMLElement).closest('a') && setOpen(false)}
       >
-        <div className="rounded border border-line bg-surface py-2 shadow-raised">
+        <div className="menu-in rounded-md border border-line bg-surface p-2 shadow-raised">
           {categories.map((c) => (
             <Link key={c.id} href={`/products?category=${c.id}`} className={itemClass}>
               {c.name}
+              <Icon name="chevronLeft" size={14} className="text-ink-muted" />
             </Link>
           ))}
-          <Link href={ROUTINES_PATH} className={`${itemClass} border-t border-line`}>
+          <div className="my-1.5 h-px bg-line" />
+          <Link href={ROUTINES_PATH} className={itemClass}>
             {ROUTINES_LABEL}
+            <Icon name="chevronLeft" size={14} className="text-ink-muted" />
           </Link>
         </div>
       </div>
@@ -139,16 +146,16 @@ export default function Header({ initialCategories = null }: { initialCategories
 
   const searchBox = (
     <form onSubmit={handleSearch} className="relative w-full" role="search">
-      <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-ink-muted">
-        <Icon name="search" size={17} />
+      <span className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-ink-muted">
+        <Icon name="search" size={18} />
       </span>
       <input
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="ابحثي عن منتج طبيعي..."
+        placeholder="ابحثي عن منتج..."
         aria-label="بحث في المنتجات"
-        className="w-full h-10 pr-9 pl-3 rounded border border-transparent bg-surface-tint text-body-sm text-ink outline-none transition-colors placeholder:text-ink-muted focus:bg-surface focus:border-primary-dark"
+        className="w-full h-11 pr-11 pl-4 rounded-full border border-transparent bg-surface-tint text-body text-ink outline-none transition-colors placeholder:text-ink-muted hover:border-line focus:bg-surface focus:border-ink"
       />
     </form>
   );
@@ -158,9 +165,9 @@ export default function Header({ initialCategories = null }: { initialCategories
   const accountLabel = token ? 'حسابي' : 'تسجيل الدخول';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface shadow-soft">
-      <div className="page-container h-16 lg:h-20 flex items-center justify-between gap-4 lg:gap-6">
-        <div className="flex items-center gap-2 flex-none">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface">
+      <div className="page-container h-16 lg:h-[76px] flex items-center justify-between gap-3 lg:gap-8">
+        <div className="flex items-center gap-1 flex-none">
           <button
             ref={menuButtonRef}
             type="button"
@@ -168,49 +175,42 @@ export default function Header({ initialCategories = null }: { initialCategories
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="xl:hidden flex items-center justify-center w-10 h-10 -mr-2 text-ink"
+            className="icon-btn xl:hidden! -mr-2.5"
           >
             <Icon name={mobileMenuOpen ? 'close' : 'menu'} size={22} />
           </button>
 
-          <Link href="/" className="flex items-center gap-2.5" aria-label="Eco Bel — الصفحة الرئيسية">
+          <Link href="/" className="flex items-center gap-2.5 rounded" aria-label="Eco Bel — الصفحة الرئيسية">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo/ecobel-mark-black.png" alt="" width={42} height={28} className="h-7 w-auto" />
             <span className="flex flex-col leading-none">
-              <span className="font-display text-[26px] font-bold text-primary-ink">Eco Bel</span>
-              <span className="text-label-sm font-bold text-ink-muted mt-0.5">طبيعي 100%</span>
+              <span dir="ltr" className="font-display text-[24px] font-semibold tracking-tight text-ink">Eco Bel</span>
+              <span className="hidden min-[400px]:block text-[11px] font-medium text-primary-ink mt-1">عناية طبيعية · صنع في مصر</span>
             </span>
           </Link>
         </div>
 
-        <nav aria-label="القائمة الرئيسية" className="hidden xl:flex items-center gap-7 h-full flex-none">
+        <nav aria-label="القائمة الرئيسية" className="hidden xl:flex items-center gap-8 h-full flex-none">
           {NAV.map((n) => <NavLink key={n.href} href={n.href} label={n.label} active={n.match(pathname)} />)}
           {categories.length > 0 && <CategoriesMenu categories={categories} />}
           {NAV_AFTER.map((n) => <NavLink key={n.href} href={n.href} label={n.label} active={n.match(pathname)} />)}
         </nav>
 
-        <div className="flex items-center justify-end gap-3 flex-1 min-w-0">
-          <div className="hidden md:block w-full max-w-[240px]">{searchBox}</div>
-          <div className="flex items-center gap-0.5 flex-none text-ink-secondary">
-            <Link href="/wishlist" className="relative p-2 transition-colors hover:text-primary-ink" aria-label={`المفضلة${wishCount ? ` (${wishCount})` : ''}`}>
-              <Icon name="heart" size={22} />
+        <div className="flex items-center justify-end gap-2 lg:gap-3 flex-1 min-w-0">
+          <div className="hidden md:block w-full max-w-[260px]">{searchBox}</div>
+          <div className="flex items-center flex-none text-ink -ml-2.5">
+            <Link href={accountHref} aria-label={accountLabel} className="icon-btn relative">
+              <Icon name="user" size={21} />
+              {/* Signed in: a small sage dot (the label says it too). */}
+              {customer && <span aria-hidden="true" className="absolute top-2.5 left-2.5 w-2 h-2 rounded-full bg-sage ring-2 ring-surface" />}
+            </Link>
+            <Link href="/wishlist" className="icon-btn relative" aria-label={`المفضلة${wishCount ? ` (${wishCount})` : ''}`}>
+              <Icon name="heart" size={21} />
               <CountBadge n={wishCount} />
             </Link>
-            <Link href="/cart" className="relative p-2 transition-colors hover:text-primary-ink" aria-label={`السلة${count ? ` (${count})` : ''}`}>
-              <Icon name="bag" size={22} />
+            <Link href="/cart" className="icon-btn relative" aria-label={`السلة${count ? ` (${count})` : ''}`}>
+              <Icon name="bag" size={21} />
               <CountBadge n={count} />
-            </Link>
-            <Link href={accountHref} aria-label={accountLabel} className="flex items-center gap-2 p-1.5 mr-1 transition-colors hover:text-primary-ink">
-              <span
-                className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                  customer ? 'bg-primary text-on-primary' : 'border border-line text-ink-secondary'
-                }`}
-              >
-                <Icon name="user" size={17} />
-              </span>
-              {customer && (
-                <span className="hidden 2xl:inline text-body-sm font-medium">أهلًا {customer.name.split(' ')[0]}</span>
-              )}
             </Link>
           </div>
         </div>
@@ -221,35 +221,38 @@ export default function Header({ initialCategories = null }: { initialCategories
       {mobileMenuOpen && (
         <div
           id="mobile-menu"
-          className="xl:hidden border-t border-line bg-surface max-h-[calc(100dvh-8rem)] overflow-y-auto"
+          className="menu-in xl:hidden border-t border-line bg-surface max-h-[calc(100dvh-8rem)] overflow-y-auto shadow-raised"
           onClick={(e) => (e.target as HTMLElement).closest('a') && setMobileMenuOpen(false)}
         >
-          <div className="page-container py-4">
-            <nav aria-label="القائمة الرئيسية" className="flex flex-col text-label-lg font-medium mb-5">
+          <div className="page-container py-5">
+            {customer && <p className="mb-2 text-body-sm text-ink-muted">أهلًا {customer.name.split(' ')[0]}</p>}
+            <nav aria-label="القائمة الرئيسية" className="flex flex-col text-body font-medium mb-6">
               {[...NAV, ...NAV_AFTER].map((n) => (
                 <Link
                   key={n.href}
                   href={n.href}
                   aria-current={n.match(pathname) ? 'page' : undefined}
-                  className={`py-3 border-b border-line ${n.match(pathname) ? 'text-primary-ink font-bold' : 'text-ink'}`}
+                  className={`flex items-center justify-between py-3.5 border-b border-line ${n.match(pathname) ? 'text-primary-ink font-semibold' : 'text-ink'}`}
                 >
                   {n.label}
+                  <Icon name="chevronLeft" size={16} className="text-ink-muted" />
                 </Link>
               ))}
-              <Link href={accountHref} className="py-3 border-b border-line text-ink">
+              <Link href={accountHref} className="flex items-center justify-between py-3.5 border-b border-line text-ink">
                 {accountLabel}
+                <Icon name="user" size={16} className="text-ink-muted" />
               </Link>
             </nav>
             {categories.length > 0 && (
               <>
-                <div className="text-label font-bold text-ink-muted mb-2.5">الفئات</div>
-                <div className="flex flex-wrap gap-2 text-body-sm">
+                <div className="kicker">الفئات</div>
+                <div className="flex flex-wrap gap-2">
                   {categories.map((c) => (
-                    <Link key={c.id} href={`/products?category=${c.id}`} className="px-3.5 py-2 rounded border border-line text-ink-secondary">
+                    <Link key={c.id} href={`/products?category=${c.id}`} className="chip">
                       {c.name}
                     </Link>
                   ))}
-                  <Link href={ROUTINES_PATH} className="px-3.5 py-2 rounded border border-line text-ink-secondary">
+                  <Link href={ROUTINES_PATH} className="chip">
                     {ROUTINES_LABEL}
                   </Link>
                 </div>

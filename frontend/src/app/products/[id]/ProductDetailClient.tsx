@@ -106,7 +106,7 @@ export default function ProductDetailClient({
       <div className="page-container py-12" aria-busy="true">
         <span className="sr-only" role="status">جاري التحميل...</span>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14 animate-pulse motion-reduce:animate-none" aria-hidden="true">
-          <div className="aspect-square rounded bg-surface-tint" />
+          <div className="aspect-square rounded-lg bg-surface-tint" />
           <div className="flex flex-col gap-4">
             <div className="h-4 w-1/4 rounded bg-surface-muted" />
             <div className="h-9 w-3/4 rounded bg-surface-muted" />
@@ -128,58 +128,56 @@ export default function ProductDetailClient({
 
   return (
     <div>
-      <section className="border-b border-line bg-surface-tint">
-        <nav aria-label="مسار التصفح" className="page-container py-4 flex flex-wrap items-center gap-1.5 text-body-sm text-ink-muted">
-          <Link href="/" className="hover:text-primary-ink transition-colors">الرئيسية</Link>
-          <Icon name="chevronLeft" size={14} />
-          <Link href={`/products?category=${product.category_id}`} className="hover:text-primary-ink transition-colors">{product.category_name}</Link>
-          <Icon name="chevronLeft" size={14} />
-          <span className="text-ink line-clamp-1" aria-current="page">{product.name}</span>
-        </nav>
-      </section>
+      <nav aria-label="مسار التصفح" className="page-container pt-5 pb-1 flex flex-wrap items-center gap-1.5 text-body-sm text-ink-muted">
+        <Link href="/" className="rounded hover:text-ink transition-colors">الرئيسية</Link>
+        <Icon name="chevronLeft" size={14} />
+        <Link href={`/products?category=${product.category_id}`} className="rounded hover:text-ink transition-colors">{product.category_name}</Link>
+        <Icon name="chevronLeft" size={14} />
+        <span className="text-ink line-clamp-1" aria-current="page">{product.name}</span>
+      </nav>
 
-      <div className="page-container py-8 lg:py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14 items-start">
-          <div className="md:sticky md:top-28">
+      <div className="page-container py-6 lg:py-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+          <div className="md:sticky md:top-28 lg:col-span-7">
             <ProductGallery
               images={gallery}
               name={product.name}
               badge={percentOff > 0 && (
-                <span className="absolute top-3 right-3 z-[1] badge bg-accent text-on-accent">خصم {percentOff.toLocaleString('ar-EG')}%</span>
+                <span className="absolute top-4 right-4 z-[1] badge bg-accent text-on-accent">خصم {percentOff.toLocaleString('ar-EG')}٪</span>
               )}
             />
           </div>
 
-          <div>
+          <div className="lg:col-span-5 lg:pt-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <Link href={`/products?category=${product.category_id}`} className="text-label font-bold text-primary-ink hover:underline">
+              <Link href={`/products?category=${product.category_id}`} className="kicker !mb-0 rounded hover:underline">
                 {product.category_name}
               </Link>
               {available ? (
-                <span className={`badge ${product.stock_status === 'low' ? 'bg-surface-muted text-primary-ink' : 'bg-success/15 text-success-strong'}`}>
+                <span className={`badge ${product.stock_status === 'low' ? 'bg-surface-tint text-warning' : 'bg-sage-light text-success-strong'}`}>
                   <Icon name={product.stock_status === 'low' ? 'box' : 'checkCircle'} size={13} />
                   {product.stock_status === 'low' ? 'كمية محدودة' : 'متوفر وجاهز للشحن'}
                 </span>
               ) : (
-                <span className="badge bg-error/10 text-error">
+                <span className="badge bg-surface-tint text-error">
                   <Icon name="close" size={13} />
                   نفد من المخزون
                 </span>
               )}
             </div>
-            <h1 className="mt-2 text-headline-md lg:text-headline-lg">{product.name}</h1>
+            <h1 className="mt-3 text-headline-md lg:text-headline-lg font-semibold text-start">{product.name}</h1>
 
             {summary && summary.review_count > 0 && (
               <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-body-sm">
                 <Stars value={summary.average_rating} />
-                <span className="font-bold">{summary.average_rating.toFixed(1)}</span>
+                <span className="font-semibold tabular">{summary.average_rating.toFixed(1)}</span>
                 <span className="text-ink-muted underline">{summary.review_count.toLocaleString('ar-EG')} تقييم</span>
               </a>
             )}
 
-            <div className="mt-6 rounded bg-surface-tint p-5">
-              <div className="flex flex-wrap items-baseline gap-3">
-                <span className={`text-headline-md font-bold ${onOffer ? 'text-sale' : 'text-ink'}`}>{egp(product.price)}</span>
+            <div className="mt-6 py-5 border-y border-line">
+              <div className="flex flex-wrap items-baseline gap-3 tabular">
+                <span className={`font-display text-headline-md font-semibold ${onOffer ? 'text-sale' : 'text-ink'}`}>{egp(product.price)}</span>
                 {onOffer && (
                   <>
                     <span className="text-body line-through text-ink-muted">{egp(product.sale_price)}</span>
@@ -199,20 +197,20 @@ export default function ProductDetailClient({
               <div className="mt-7 flex flex-wrap items-stretch gap-3">
                 {/* Below lg the button gets its own full-width line, so its label
                     (with the running total) is never cut off on phones/tablets. */}
-                <div className="flex items-center border border-line rounded flex-none">
+                <div className="flex items-center border border-line-strong rounded flex-none bg-surface">
                   <button
                     type="button"
-                    className="w-11 h-12 flex items-center justify-center disabled:opacity-40"
+                    className="w-12 h-12 flex items-center justify-center rounded-r transition-colors hover:bg-surface-tint disabled:opacity-40"
                     aria-label="زيادة الكمية"
                     disabled={quantity >= product.max_quantity}
                     onClick={() => setQuantity(quantity + 1)}
                   >
                     <Icon name="plus" size={16} />
                   </button>
-                  <span className="w-9 text-center font-bold" aria-live="polite">{quantity.toLocaleString('ar-EG')}</span>
+                  <span className="w-9 text-center font-semibold tabular" aria-live="polite">{quantity.toLocaleString('ar-EG')}</span>
                   <button
                     type="button"
-                    className="w-11 h-12 flex items-center justify-center disabled:opacity-40"
+                    className="w-12 h-12 flex items-center justify-center rounded-l transition-colors hover:bg-surface-tint disabled:opacity-40"
                     aria-label="تقليل الكمية"
                     disabled={quantity <= 1}
                     onClick={() => setQuantity(quantity - 1)}
@@ -252,14 +250,14 @@ export default function ProductDetailClient({
               </div>
             )}
 
-            <ul className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <ul className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-md bg-surface-tint p-5">
               {GUARANTEES.map((g) => (
-                <li key={g.title} className="flex items-center gap-3 rounded bg-surface-tint p-3">
-                  <span className="w-9 h-9 rounded-full bg-surface flex items-center justify-center flex-none text-success">
-                    <Icon name={g.icon} size={18} />
+                <li key={g.title} className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-full bg-surface flex items-center justify-center flex-none text-primary-ink">
+                    <Icon name={g.icon} size={19} />
                   </span>
                   <span>
-                    <span className="block text-label font-bold">{g.title}</span>
+                    <span className="block text-label font-semibold">{g.title}</span>
                     <span className="block text-label-sm text-ink-muted">{g.text}</span>
                   </span>
                 </li>
@@ -269,30 +267,35 @@ export default function ProductDetailClient({
         </div>
 
         {product.description && (
-          <section aria-labelledby="description-title" className="mt-16 max-w-3xl" data-testid="full-description">
-            <h2 id="description-title" className="text-headline-md lg:text-headline-lg mb-5">تفاصيل المنتج</h2>
-            <RichDescription text={product.description} />
+          <section aria-labelledby="description-title" className="mt-16 lg:mt-24 pt-10 border-t border-line grid lg:grid-cols-12 gap-6 lg:gap-14" data-testid="full-description">
+            <div className="lg:col-span-4">
+              <span className="kicker">عن المنتج</span>
+              <h2 id="description-title" className="text-headline-md lg:text-headline-lg">تفاصيل المنتج</h2>
+            </div>
+            <div className="lg:col-span-8 max-w-3xl">
+              <RichDescription text={product.description} />
+            </div>
           </section>
         )}
 
-        <div className="mt-16">
+        <div className="mt-16 lg:mt-24 pt-10 border-t border-line">
           <ReviewsSection productId={product.id} summary={summary} onSubmitted={loadReviews} />
         </div>
       </div>
 
       {related.length > 0 && (
-        <section aria-labelledby="related-title" className="section bg-surface-tint">
+        <section aria-labelledby="related-title" className="section bg-surface border-t border-line">
           <div className="page-container">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <span className="kicker">من نفس الفئة</span>
                 <h2 id="related-title" className="text-headline-md lg:text-headline-lg">منتجات مشابهة</h2>
               </div>
-              <Link href={`/products?category=${product.category_id}`} className="text-label font-bold text-primary-ink link-underline">
+              <Link href={`/products?category=${product.category_id}`} className="inline-flex items-center gap-1.5 min-h-11 text-label-lg font-semibold text-ink link-underline">
                 كل {product.category_name}
               </Link>
             </div>
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8 lg:gap-x-6">
               {related.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>
           </div>
@@ -306,7 +309,7 @@ function WishlistButton({ wished, name, onToggle }: { wished: boolean; name: str
   return (
     <button
       type="button"
-      className={`btn btn-secondary flex-none !px-0 w-12 ${wished ? '!text-sale !border-sale' : ''}`}
+      className={`btn btn-secondary flex-none !px-0 w-12 ${wished ? '!text-clay !border-clay' : ''}`}
       aria-label={wished ? `إزالة ${name} من المفضلة` : `إضافة ${name} للمفضلة`}
       aria-pressed={wished}
       onClick={onToggle}

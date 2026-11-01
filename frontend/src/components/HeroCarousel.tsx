@@ -22,10 +22,6 @@ export interface HeroSlide {
 const AUTOPLAY_MS = 5000;
 const TRANSITION_MS = 700;
 const SWIPE_THRESHOLD_PX = 50;
-/** Width of each edge hover zone, as a fraction of the banner. */
-const HOVER_ZONE = 0.3;
-/** How long the controls stay visible after a touch. */
-const TOUCH_REVEAL_MS = 2500;
 
 const REDUCED = '(prefers-reduced-motion: reduce)';
 function subscribeReduced(cb: () => void) {
@@ -38,12 +34,11 @@ function usePrefersReducedMotion() {
 }
 
 /**
- * RTL carousel: the track runs right→left, so the next slide arrives from
- * the left. Desktop: moving the cursor into the left edge reveals "next",
- * the right edge reveals "previous"; both stay hidden otherwise. Touch:
- * swipe, and a tap briefly reveals the controls. No dots, no pause button —
- * autoplay pauses on hover, keyboard focus, touch and a hidden tab, and is
- * off for reduced-motion users.
+ * RTL carousel framed inside the page container: the track runs right→left,
+ * so the next slide arrives from the left. Always-visible controls under the
+ * banner (previous, position, next, pause/play — MASTER.md §10); swipe on
+ * touch. Autoplay pauses on hover, keyboard focus, touch, a hidden tab and
+ * the pause button, and is off for reduced-motion users.
  */
 export default function HeroCarousel({ slides, label = 'عروض Eco Bel' }: { slides: HeroSlide[]; label?: string }) {
   const count = slides.length;
@@ -55,8 +50,7 @@ export default function HeroCarousel({ slides, label = 'عروض Eco Bel' }: { s
   const [pos, setPos] = useState(looping ? 1 : 0);
   const [animate, setAnimate] = useState(true);
   const [hovered, setHovered] = useState(false);
-  const [zone, setZone] = useState<'left' | 'right' | null>(null);
-  const [touchReveal, setTouchReveal] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
   const [dragPx, setDragPx] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -64,7 +58,6 @@ export default function HeroCarousel({ slides, label = 'عروض Eco Bel' }: { s
 
   const drag = useRef<{ x: number; y: number; id: number; moved: boolean; axis: 'x' | 'y' | null } | null>(null);
   const suppressClick = useRef(false);
-  const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const active = looping ? (pos - 1 + count) % count : 0;
   const track = looping ? [slides[count - 1], ...slides, slides[0]] : slides;
@@ -73,9 +66,6 @@ export default function HeroCarousel({ slides, label = 'عروض Eco Bel' }: { s
     const onVis = () => setPageHidden(document.visibilityState === 'hidden');
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
-  }, []);
-  useEffect(() => () => {
-    if (revealTimer.current) clearTimeout(revealTimer.current);
   }, []);
 
   const goTo = useCallback(
@@ -121,30 +111,16 @@ export default function HeroCarousel({ slides, label = 'عروض Eco Bel' }: { s
 
   // Autoplay — re-armed on every slide change, so manual navigation always
   // gets a full interval.
-  const paused = hovered || focusWithin || dragging || pageHidden || reducedMotion;
+  const paused = userPaused || hovered || focusWithin || dragging || pageHidden || reducedMotion;
   useEffect(() => {
     if (!looping || paused) return;
     const t = setTimeout(next, AUTOPLAY_MS);
     return () => clearTimeout(t);
   }, [looping, paused, next, pos]);
 
-  // ── Hover zones (mouse only) ───────────────────────────────────────────
-  const onPointerMoveSection = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    setZone(x < HOVER_ZONE ? 'left' : x > 1 - HOVER_ZONE ? 'right' : null);
-  };
-
   // ── Swipe (touch/pen) ──────────────────────────────────────────────────
-  const revealForTouch = () => {
-    setTouchReveal(true);
-    if (revealTimer.current) clearTimeout(revealTimer.current);
-    revealTimer.current = setTimeout(() => setTouchReveal(false), TOUCH_REVEAL_MS);
-  };
   const onPointerDown = (e: React.PointerEvent) => {
     if (!looping || e.pointerType === 'mouse') return;
-    revealForTouch();
     drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, axis: null };
   };
   const onPointerMove = (e: React.PointerEvent) => {
@@ -173,7 +149,6 @@ export default function HeroCarousel({ slides, label = 'عروض Eco Bel' }: { s
     suppressClick.current = Math.abs(dx) > 10;
     setDragging(false);
     setDragPx(0);
-    revealForTouch();
     // RTL: pulling the banner to the right brings in the next slide (from the left).
     if (dx > SWIPE_THRESHOLD_PX) next();
     else if (dx < -SWIPE_THRESHOLD_PX) prev();
@@ -200,14 +175,9 @@ export default function HeroCarousel({ slides, label = 'عروض Eco Bel' }: { s
     <section
       aria-roledescription="carousel"
       aria-label={label}
-      className="relative mx-auto w-full max-w-[1920px] overflow-hidden bg-surface-tint"
+      className="page-container pt-4 lg:pt-6"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
-      onPointerLeave={(e) => {
-        if (e.pointerType !== 'mouse') return;
-        setHovered(false);
-        setZone(null);
-      }}
-      onPointerMove={onPointerMoveSection}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(false)}
       // Keyboard focus pauses; a mouse click on a control doesn't, so
       // autoplay still resumes once the cursor leaves.
       onFocus={(e) => {
@@ -219,7 +189,7 @@ export default function HeroCarousel({ slides, label = 'عروض Eco Bel' }: { s
       onKeyDown={onKeyDown}
     >
       <div
-        className="relative overflow-hidden"
+        className="relative overflow-hidden rounded-md lg:rounded-lg bg-surface-tint"
         style={{ touchAction: 'pan-y' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -260,14 +230,44 @@ export default function HeroCarousel({ slides, label = 'عروض Eco Bel' }: { s
             );
           })}
         </div>
-
-        {looping && (
-          <>
-            <EdgeControl side="right" label="الشريحة السابقة" visible={touchReveal || zone === 'right'} onClick={prev} />
-            <EdgeControl side="left" label="الشريحة التالية" visible={touchReveal || zone === 'left'} onClick={next} />
-          </>
-        )}
       </div>
+
+      {looping && (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            {slides.map((s, i) => (
+              <span
+                key={s.id}
+                className={`h-1 rounded-full transition-all duration-300 ${i === active ? 'w-8 bg-ink' : 'w-4 bg-line-strong/40'}`}
+              />
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-label text-ink-muted tabular ml-1" aria-hidden="true">
+              {(active + 1).toLocaleString('ar-EG')} / {count.toLocaleString('ar-EG')}
+            </span>
+            {!reducedMotion && (
+              <button
+                type="button"
+                className="hero-control"
+                onClick={() => setUserPaused((v) => !v)}
+                aria-label={userPaused ? 'تشغيل العرض التلقائي' : 'إيقاف العرض التلقائي'}
+              >
+                <Icon name={userPaused ? 'play' : 'pause'} size={17} />
+              </button>
+            )}
+            <button type="button" className="hero-control" onClick={prev} aria-label="الشريحة السابقة">
+              {/* chevronLeft points left; flipped for "previous" (RTL: back is to the right) */}
+              <span className="inline-flex" style={{ transform: 'scaleX(-1)' }}>
+                <Icon name="chevronLeft" size={20} />
+              </span>
+            </button>
+            <button type="button" className="hero-control" onClick={next} aria-label="الشريحة التالية">
+              <Icon name="chevronLeft" size={20} />
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -278,7 +278,7 @@ function BannerImage({ slide, eager }: { slide: HeroSlide; eager: boolean }) {
   // The first slide is the page's largest paint: fetch it at high priority
   // (a plain preload is only Low priority and queues behind fonts/scripts).
   const common = {
-    sizes: '(max-width: 1920px) 100vw, 1920px',
+    sizes: '(max-width: 1320px) 100vw, 1320px',
     preload: eager,
     fetchPriority: eager ? ('high' as const) : undefined,
     className: 'w-full h-auto',
@@ -291,25 +291,5 @@ function BannerImage({ slide, eager }: { slide: HeroSlide; eager: boolean }) {
       <Image {...common} alt="" src={slide.mobileImage} width={1200} height={900} className="w-full h-auto md:hidden" />
       <Image {...common} alt="" src={slide.image} width={1900} height={630} className="hidden md:block w-full h-auto" />
     </>
-  );
-}
-
-/** Edge arrow, revealed by its hover zone, a recent touch, or keyboard
- * focus (see .hero-edge in globals.css). */
-function EdgeControl({ side, visible, label, onClick }: { side: 'left' | 'right'; visible: boolean; label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      data-side={side}
-      data-visible={visible || undefined}
-      className={`hero-edge absolute z-10 top-1/2 ${side === 'left' ? 'left-3 md:left-6' : 'right-3 md:right-6'} w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded border`}
-    >
-      {/* chevronLeft points left; flipped for the right-hand "previous" control */}
-      <span className="inline-flex" style={{ transform: side === 'right' ? 'scaleX(-1)' : undefined }}>
-        <Icon name="chevronLeft" size={22} />
-      </span>
-    </button>
   );
 }

@@ -59,15 +59,15 @@ function TrackContent() {
   }
 
   return (
-    <div className="mx-auto max-w-xl px-5 py-14">
+    <div className="mx-auto max-w-xl px-5 py-12 lg:py-20">
       <span className="kicker">تتبع الطلبات</span>
-      <h1 className="text-[30px] lg:text-[36px] leading-tight mb-2">تتبعي طلبك</h1>
+      <h1 className="text-headline-md lg:text-headline-lg font-semibold mb-2">تتبعي طلبك</h1>
       <p style={{ color: 'var(--color-ink-muted)' }} className="mb-8">
         اكتبي رقم الطلب أو رقم التليفون — مش شرط الاتنين. تفاصيل الطلب كاملة (زي العنوان) بتظهر بس
         لو كتبتي الاتنين مع بعض.
       </p>
 
-      <form onSubmit={handleSubmit} className="card p-6 flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="card !rounded-lg p-6 sm:p-8 flex flex-col gap-4">
         <div className="field">
           <label htmlFor="track-order">رقم الطلب (اختياري)</label>
           <input id="track-order" value={orderNumber} onChange={(e) => setOrderNumber(e.target.value)} placeholder="مثال: EB7K4MQ9XR2T" dir="ltr" />

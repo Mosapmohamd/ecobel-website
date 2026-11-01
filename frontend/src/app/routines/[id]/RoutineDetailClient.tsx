@@ -80,8 +80,8 @@ export default function RoutineDetailClient({
 
   return (
     <div>
-      <section className="border-b border-line bg-surface-tint">
-        <nav aria-label="مسار التصفح" className="page-container py-4 flex flex-wrap items-center gap-1.5 text-body-sm text-ink-muted">
+      <section>
+        <nav aria-label="مسار التصفح" className="page-container pt-5 pb-1 flex flex-wrap items-center gap-1.5 text-body-sm text-ink-muted">
           <Link href="/" className="hover:text-primary-ink transition-colors">الرئيسية</Link>
           <Icon name="chevronLeft" size={14} />
           <Link href={ROUTINES_PATH} className="hover:text-primary-ink transition-colors">{ROUTINES_LABEL}</Link>
@@ -97,25 +97,24 @@ export default function RoutineDetailClient({
             <Link
               key={it.product.id}
               href={`/products/${it.product.id}`}
-              className={`relative aspect-square rounded overflow-hidden border border-line bg-surface-tint ${routine.items.length === 3 && i === 0 ? 'col-span-2 aspect-[2/1]' : ''}`}
+              className={`relative aspect-square rounded-md overflow-hidden bg-surface-tint ${routine.items.length === 3 && i === 0 ? 'col-span-2 aspect-[2/1]' : ''}`}
               aria-label={it.product.name}
             >
-              <ProductImage src={it.product.image_url} alt="" sizes="(max-width: 1024px) 50vw, 25vw" />
+              <ProductImage src={it.product.image_url} alt="" sizes="(max-width: 1024px) 50vw, 25vw" fit="contain" />
             </Link>
           ))}
         </div>
 
         <div>
-          <span className="inline-flex items-center gap-1.5 text-label font-bold text-success-strong">
-            <Icon name="checkCircle" size={16} />
+          <span className="kicker !mb-0">
             روتين من {stepsLabel(routine.items.length)}
           </span>
-          <h1 className="mt-2 text-headline-md lg:text-headline-lg">{routine.name}</h1>
+          <h1 className="mt-3 text-headline-md lg:text-headline-lg font-semibold">{routine.name}</h1>
           {routine.description && <p className="mt-3 text-body-lg text-ink-secondary">{routine.description}</p>}
 
-          <div className="mt-6 rounded bg-surface-tint p-5">
-            <div className="flex flex-wrap items-baseline gap-3">
-              <span className="text-headline-md font-bold text-primary-ink">{egp(routine.total)}</span>
+          <div className="mt-6 py-5 border-y border-line">
+            <div className="flex flex-wrap items-baseline gap-3 tabular">
+              <span className="font-display text-headline-md font-semibold text-ink">{egp(routine.total)}</span>
               {routine.savings > 0 && (
                 <>
                   <span className="text-body line-through text-ink-muted">{egp(routine.regular_total)}</span>
@@ -136,23 +135,23 @@ export default function RoutineDetailClient({
             {routine.items.map((it, i) => {
               const available = it.product.max_quantity > 0;
               return (
-                <li key={it.product.id} className="card flex items-center gap-4 p-3">
-                  <span className="w-7 h-7 flex-none rounded-full bg-surface-muted text-primary-ink text-label font-bold flex items-center justify-center">
+                <li key={it.product.id} className="flex items-center gap-4 py-3 border-b border-line last:border-b-0">
+                  <span className="w-7 h-7 flex-none rounded-full bg-sage-light text-primary-ink text-label font-semibold flex items-center justify-center">
                     {(i + 1).toLocaleString('ar-EG')}
                   </span>
                   <Link href={`/products/${it.product.id}`} className="relative w-16 h-16 flex-none rounded overflow-hidden bg-surface-tint" tabIndex={-1} aria-hidden="true">
-                    <ProductImage src={it.product.image_url} alt="" sizes="64px" />
+                    <ProductImage src={it.product.image_url} alt="" sizes="64px" fit="contain" />
                   </Link>
                   <div className="flex-1 min-w-0">
                     <span className="block text-label-sm text-ink-muted">{it.product.category_name}</span>
-                    <Link href={`/products/${it.product.id}`} className="block font-bold text-body leading-snug hover:text-primary-ink transition-colors">
+                    <Link href={`/products/${it.product.id}`} className="block font-display font-semibold text-title leading-snug rounded hover:text-primary-ink transition-colors">
                       {it.product.name}
                     </Link>
                     {it.price < it.regular_price && <OfferTitle offer={it.product.offer} className="mt-0.5" />}
                     {!available && <span className="block text-body-sm text-error">غير متاح حاليًا</span>}
                   </div>
                   <span className="flex-none text-left">
-                    <span className={`block font-bold ${it.price < it.regular_price ? 'text-brand-deep' : ''}`}>{egp(it.price)}</span>
+                    <span className={`block font-semibold tabular ${it.price < it.regular_price ? 'text-sale' : ''}`}>{egp(it.price)}</span>
                     {it.price < it.regular_price && <span className="block text-body-sm line-through text-ink-muted">{egp(it.regular_price)}</span>}
                   </span>
                 </li>
@@ -161,7 +160,7 @@ export default function RoutineDetailClient({
           </ol>
 
           <AddRoutineButton routine={routine} className="w-full mt-6" />
-          <Link href={ROUTINES_PATH} className="mt-4 inline-flex items-center gap-1.5 text-label font-bold text-primary-ink link-underline">
+          <Link href={ROUTINES_PATH} className="mt-4 inline-flex items-center gap-1.5 min-h-11 text-label-lg font-semibold text-ink link-underline">
             كمّلي تصفح الروتينات
             <Icon name="arrowLeft" size={15} />
           </Link>
@@ -169,7 +168,7 @@ export default function RoutineDetailClient({
       </div>
 
       {others.length > 0 && (
-        <section aria-labelledby="other-routines" className="section bg-surface-tint">
+        <section aria-labelledby="other-routines" className="section bg-surface border-t border-line">
           <div className="page-container">
             <h2 id="other-routines" className="mb-8 text-headline-md lg:text-headline-lg">روتينات تانية</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
