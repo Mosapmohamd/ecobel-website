@@ -201,8 +201,8 @@ export default function Header({ initialCategories = null }: { initialCategories
           <div className="flex items-center flex-none text-ink -ml-2.5">
             <Link href={accountHref} aria-label={accountLabel} className="icon-btn relative">
               <Icon name="user" size={21} />
-              {/* Signed in: a small sage dot (the label says it too). */}
-              {customer && <span aria-hidden="true" className="absolute top-2.5 left-2.5 w-2 h-2 rounded-full bg-sage ring-2 ring-surface" />}
+              {/* Signed in: a small teal dot (the label says it too). */}
+              {customer && <span aria-hidden="true" className="absolute top-2.5 left-2.5 w-2 h-2 rounded-full bg-primary-dark ring-2 ring-surface" />}
             </Link>
             <Link href="/wishlist" className="icon-btn relative" aria-label={`المفضلة${wishCount ? ` (${wishCount})` : ''}`}>
               <Icon name="heart" size={21} />

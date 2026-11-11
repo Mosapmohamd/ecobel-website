@@ -13,7 +13,7 @@ export default function BrandStory({ tone = 'surface' }: { tone?: 'surface' | 't
   return (
     <section aria-labelledby="home-brand-story" className={`section ${tone === 'tint' ? 'bg-canvas' : 'bg-surface'}`}>
       <div className="page-container">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center rounded-lg bg-sage-light px-6 py-10 sm:px-10 lg:px-16 lg:py-16">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center rounded-lg bg-primary-light px-6 py-10 sm:px-10 lg:px-16 lg:py-16">
           <div className="lg:col-span-7">
             <span className="kicker">قصة Eco Bel</span>
             <h2 id="home-brand-story" className="text-headline-md lg:text-headline-lg">
@@ -32,7 +32,7 @@ export default function BrandStory({ tone = 'surface' }: { tone?: 'surface' | 't
           <ul className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
             {SEALS.map((s) => (
               <li key={s.label} className="flex items-center gap-4 rounded-md bg-surface px-5 py-4">
-                <span className="flex-none w-11 h-11 rounded-full bg-sage-light flex items-center justify-center text-primary-ink">
+                <span className="flex-none w-11 h-11 rounded-full bg-primary-light flex items-center justify-center text-primary-ink">
                   <Icon name={s.icon} size={20} />
                 </span>
                 <span>

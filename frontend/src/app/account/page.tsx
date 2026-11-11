@@ -116,7 +116,7 @@ export default function AccountPage() {
             <div className="flex items-center gap-3 mb-4">
               <span
                 className="w-12 h-12 rounded-full flex items-center justify-center text-[22px] font-bold flex-none"
-                style={{ background: 'var(--color-sage-light)', color: 'var(--color-primary-ink)', fontFamily: 'var(--font-display)' }}
+                style={{ background: 'var(--color-primary-light)', color: 'var(--color-primary-ink)', fontFamily: 'var(--font-display)' }}
               >
                 {customer.name.trim().charAt(0)}
               </span>

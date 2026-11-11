@@ -66,7 +66,7 @@ export default function AboutPage() {
         <ul className="grid grid-cols-1 sm:grid-cols-3 border-y border-line">
           {VALUES.map((v, i) => (
             <li key={v.title} className={`flex items-start gap-4 py-8 sm:px-6 ${i > 0 ? 'border-t sm:border-t-0 sm:border-r border-line' : ''}`}>
-              <span className="flex-none w-12 h-12 rounded-full flex items-center justify-center bg-sage-light text-primary-ink">
+              <span className="flex-none w-12 h-12 rounded-full flex items-center justify-center bg-primary-light text-primary-ink">
                 <Icon name={v.icon} size={22} />
               </span>
               <span>

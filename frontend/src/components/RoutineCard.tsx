@@ -53,7 +53,7 @@ export default function RoutineCard({ routine }: { routine: Routine }) {
       <ol className="mt-4 flex flex-col gap-2.5">
         {routine.items.map((it, i) => (
           <li key={it.product.id} className="flex items-center gap-3 text-body-sm">
-            <span className="w-6 h-6 flex-none rounded-full bg-sage-light text-primary-ink text-label-sm font-semibold flex items-center justify-center">
+            <span className="w-6 h-6 flex-none rounded-full bg-primary-light text-primary-ink text-label-sm font-semibold flex items-center justify-center">
               {(i + 1).toLocaleString('ar-EG')}
             </span>
             <span className="flex-1 min-w-0">{it.product.name}</span>

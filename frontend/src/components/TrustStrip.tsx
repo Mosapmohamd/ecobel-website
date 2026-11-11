@@ -24,7 +24,7 @@ export default function TrustStrip() {
                 i === 2 ? 'lg:border-r' : '',
               ].join(' ')}
             >
-              <span className="flex-none w-11 h-11 rounded-full flex items-center justify-center bg-sage-light text-primary-ink">
+              <span className="flex-none w-11 h-11 rounded-full flex items-center justify-center bg-primary-light text-primary-ink">
                 <Icon name={item.icon} size={21} />
               </span>
               <div className="min-w-0">

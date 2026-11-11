@@ -34,11 +34,12 @@ function usePrefersReducedMotion() {
 }
 
 /**
- * RTL carousel framed inside the page container: the track runs right→left,
- * so the next slide arrives from the left. Always-visible controls under the
- * banner (previous, position, next, pause/play — MASTER.md §10); swipe on
- * touch. Autoplay pauses on hover, keyboard focus, touch, a hidden tab and
- * the pause button, and is off for reduced-motion users.
+ * Full-bleed RTL carousel (edge to edge, no control bar): the track runs
+ * right→left, so the next slide arrives from the left. Navigation is swipe
+ * on touch and ←/→ while a banner has keyboard focus. Autoplay pauses on
+ * hover, keyboard focus, touch, a hidden tab and a pause button that only
+ * appears when a keyboard user tabs to it; it is off for reduced-motion
+ * users.
  */
 export default function HeroCarousel({ slides, label = 'عروض Eco Bel' }: { slides: HeroSlide[]; label?: string }) {
   const count = slides.length;
@@ -175,7 +176,7 @@ export default function HeroCarousel({ slides, label = 'عروض Eco Bel' }: { s
     <section
       aria-roledescription="carousel"
       aria-label={label}
-      className="page-container pt-4 lg:pt-6"
+      className="relative"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(false)}
       // Keyboard focus pauses; a mouse click on a control doesn't, so
@@ -189,7 +190,7 @@ export default function HeroCarousel({ slides, label = 'عروض Eco Bel' }: { s
       onKeyDown={onKeyDown}
     >
       <div
-        className="relative overflow-hidden rounded-md lg:rounded-lg bg-surface-tint"
+        className="relative overflow-hidden bg-surface-tint"
         style={{ touchAction: 'pan-y' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -232,63 +233,40 @@ export default function HeroCarousel({ slides, label = 'عروض Eco Bel' }: { s
         </div>
       </div>
 
-      {looping && (
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            {slides.map((s, i) => (
-              <span
-                key={s.id}
-                className={`h-1 rounded-full transition-all duration-300 ${i === active ? 'w-8 bg-ink' : 'w-4 bg-line-strong/40'}`}
-              />
-            ))}
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-label text-ink-muted tabular ml-1" aria-hidden="true">
-              {(active + 1).toLocaleString('ar-EG')} / {count.toLocaleString('ar-EG')}
-            </span>
-            {!reducedMotion && (
-              <button
-                type="button"
-                className="hero-control"
-                onClick={() => setUserPaused((v) => !v)}
-                aria-label={userPaused ? 'تشغيل العرض التلقائي' : 'إيقاف العرض التلقائي'}
-              >
-                <Icon name={userPaused ? 'play' : 'pause'} size={17} />
-              </button>
-            )}
-            <button type="button" className="hero-control" onClick={prev} aria-label="الشريحة السابقة">
-              {/* chevronLeft points left; flipped for "previous" (RTL: back is to the right) */}
-              <span className="inline-flex" style={{ transform: 'scaleX(-1)' }}>
-                <Icon name="chevronLeft" size={20} />
-              </span>
-            </button>
-            <button type="button" className="hero-control" onClick={next} aria-label="الشريحة التالية">
-              <Icon name="chevronLeft" size={20} />
-            </button>
-          </div>
-        </div>
+      {looping && !reducedMotion && (
+        <button
+          type="button"
+          className="hero-pause"
+          onClick={() => setUserPaused((v) => !v)}
+          aria-label={userPaused ? 'تشغيل العرض التلقائي' : 'إيقاف العرض التلقائي'}
+        >
+          <Icon name={userPaused ? 'play' : 'pause'} size={17} />
+          <span aria-hidden="true">{userPaused ? 'تشغيل' : 'إيقاف'}</span>
+        </button>
       )}
     </section>
   );
 }
 
-/** The banner at its own ~3:1 shape (no cropping of the baked-in copy);
- * a dedicated phone crop is used below md when the slide has one. */
+/** The banner across the full viewport width at its own ~3:1 shape: the
+ * headline, copy and call to action are baked into the art and run close to
+ * its edges, so it is scaled (never stretched or cropped) at every width.
+ * A dedicated phone crop is used below md when the slide has one. */
 function BannerImage({ slide, eager }: { slide: HeroSlide; eager: boolean }) {
   // The first slide is the page's largest paint: fetch it at high priority
   // (a plain preload is only Low priority and queues behind fonts/scripts).
   const common = {
-    sizes: '(max-width: 1320px) 100vw, 1320px',
+    sizes: '100vw',
     preload: eager,
     fetchPriority: eager ? ('high' as const) : undefined,
-    className: 'w-full h-auto',
+    className: 'block w-full h-auto',
   };
   if (!slide.mobileImage) {
     return <Image {...common} alt="" src={slide.image} width={1900} height={630} />;
   }
   return (
     <>
-      <Image {...common} alt="" src={slide.mobileImage} width={1200} height={900} className="w-full h-auto md:hidden" />
+      <Image {...common} alt="" src={slide.mobileImage} width={1200} height={900} className="block w-full h-auto md:hidden" />
       <Image {...common} alt="" src={slide.image} width={1900} height={630} className="hidden md:block w-full h-auto" />
     </>
   );

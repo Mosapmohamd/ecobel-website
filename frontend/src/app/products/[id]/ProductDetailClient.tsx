@@ -154,7 +154,7 @@ export default function ProductDetailClient({
                 {product.category_name}
               </Link>
               {available ? (
-                <span className={`badge ${product.stock_status === 'low' ? 'bg-surface-tint text-warning' : 'bg-sage-light text-success-strong'}`}>
+                <span className={`badge ${product.stock_status === 'low' ? 'bg-surface-tint text-warning' : 'bg-primary-light text-success-strong'}`}>
                   <Icon name={product.stock_status === 'low' ? 'box' : 'checkCircle'} size={13} />
                   {product.stock_status === 'low' ? 'كمية محدودة' : 'متوفر وجاهز للشحن'}
                 </span>
@@ -309,7 +309,7 @@ function WishlistButton({ wished, name, onToggle }: { wished: boolean; name: str
   return (
     <button
       type="button"
-      className={`btn btn-secondary flex-none !px-0 w-12 ${wished ? '!text-clay !border-clay' : ''}`}
+      className={`btn btn-secondary flex-none !px-0 w-12 ${wished ? '!text-sale !border-sale' : ''}`}
       aria-label={wished ? `إزالة ${name} من المفضلة` : `إضافة ${name} للمفضلة`}
       aria-pressed={wished}
       onClick={onToggle}

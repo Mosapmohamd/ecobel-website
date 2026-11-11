@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import HomeClient, { type HomeData } from './HomeClient';
+import { routineOffersOf } from '@/lib/offers';
 import { getCategoriesWithCounts, getFeaturedProducts, getFeaturedRoutines, getProductPage, getPromotions, getRoutines } from '@/lib/server-api';
 import { DEFAULT_DESCRIPTION } from '@/lib/seo';
 import { HOME_OFFERS_SHOWN } from '@/lib/constants';
@@ -23,7 +24,7 @@ export default async function HomePage() {
   ]);
   const initialData: HomeData | null =
     categories && featured && featuredRoutines && offers && routines
-      ? { categories, featured, featuredRoutines, offers: offers.items, routineCount: routines.length }
+      ? { categories, featured, featuredRoutines, offers: offers.items, routineCount: routines.length, routineOffers: routineOffersOf(routines) }
       : null;
   // Cart offers load on their own: if they fail here, the browser retries
   // just them (with their own loading/error state).

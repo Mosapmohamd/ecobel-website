@@ -12,9 +12,10 @@ import BrandStory from '@/components/BrandStory';
 import HomeReviews from '@/components/HomeReviews';
 import ClosingCta from '@/components/ClosingCta';
 import SectionHeader from '@/components/SectionHeader';
-import PromotionOfferCard from '@/components/PromotionOfferCard';
-import { HOME_OFFERS_SHOWN, HOME_PROMOTIONS_SHOWN, ROUTINES_PATH } from '@/lib/constants';
+import HomeOffers from '@/components/HomeOffers';
+import { HOME_OFFERS_SHOWN, ROUTINES_PATH } from '@/lib/constants';
 import { HERO_SLIDES, buildHeroSlides } from '@/lib/heroSlides';
+import { routineOffersOf } from '@/lib/offers';
 
 type Tone = 'surface' | 'tint';
 const productGrid = 'grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 lg:gap-x-6 lg:gap-y-10';
@@ -26,12 +27,8 @@ export interface HomeData {
   featuredRoutines: Routine[];
   offers: Product[];
   routineCount: number;
-}
-
-/** Bundles first (they're bought as one item), then the other offers, each
- * group in the server's order (priority). */
-function homePromotions(list: PromotionPublic[]): PromotionPublic[] {
-  return [...list.filter((p) => p.type === 'bundle'), ...list.filter((p) => p.type !== 'bundle')].slice(0, HOME_PROMOTIONS_SHOWN);
+  /** Routines priced below their products (server `savings` > 0). */
+  routineOffers: Routine[];
 }
 
 /** The homepage. Rendered on the server with `initialData` (so first paint
@@ -61,7 +58,7 @@ export default function HomeClient({
     ])
       .then(([categories, featured, featuredRoutines, offers, routines]) => {
         if (cancelled) return;
-        setData({ categories, featured, featuredRoutines, offers: offers.items, routineCount: routines.length });
+        setData({ categories, featured, featuredRoutines, offers: offers.items, routineCount: routines.length, routineOffers: routineOffersOf(routines) });
         setLoadError(null);
       })
       .catch((err) => !cancelled && setLoadError(err instanceof Error ? err.message : 'تعذر تحميل المنتجات'));
@@ -91,7 +88,6 @@ export default function HomeClient({
     };
   }, [promoAttempt, initialPromotions]);
   const promoLoading = promotions === null && promoError === null;
-  const shownPromotions = useMemo(() => homePromotions(promotions ?? []), [promotions]);
 
   const heroSlides = useMemo(() => buildHeroSlides(HERO_SLIDES, data?.categories ?? []), [data]);
   const reviewProductIds = useMemo(() => (data?.featured ?? []).map((p) => p.id).slice(0, 3), [data]);
@@ -99,14 +95,14 @@ export default function HomeClient({
   const loading = data === null && loadError === null;
   const featured = data?.featured ?? [];
   const offers = data?.offers ?? [];
+  const routineOffers = data?.routineOffers ?? [];
   const featuredRoutines = data?.featuredRoutines ?? [];
 
   // Alternate section backgrounds over the sections actually shown, so two
   // tinted sections never sit next to each other.
   const shownSections = [
     'categories',
-    ...(promoLoading || promoError || shownPromotions.length > 0 ? ['promotions'] : []),
-    ...(offers.length > 0 ? ['offers'] : []),
+    ...(promoLoading || promoError || (promotions?.length ?? 0) > 0 || offers.length > 0 || routineOffers.some((r) => r.is_available) ? ['offers'] : []),
     ...(loading || loadError || featured.length > 0 ? ['featured'] : []),
     ...(featuredRoutines.length > 0 ? ['routines'] : []),
     'brand',
@@ -125,59 +121,20 @@ export default function HomeClient({
 
       <CategoryIconRow categories={data?.categories ?? []} routinesCount={data?.routineCount ?? 0} tone={toneOf('categories')} />
 
-      {/* Running cart offers. None → the section is hidden; it never shows
-          drafts, scheduled, ended or used-up offers (the server filters). */}
-      {(promoLoading || promoError || shownPromotions.length > 0) && (
-        <section id="cart-offers" aria-labelledby="home-promotions" className={`section scroll-mt-24 ${bg(toneOf('promotions'))}`}>
-          <div className="page-container">
-            <SectionHeader
-              id="home-promotions"
-              kicker="وفّري أكتر"
-              kickerTone="sale"
-              title="عروض وباقات"
-              description="باقات بسعر خاص، هدايا وخصومات — بتتحسب تلقائيًا في السلة."
-              link={{ href: '/products?offers=1', label: 'كل العروض' }}
-            />
-            {promoLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6" aria-busy="true">
-                <span className="sr-only" role="status">جاري تحميل العروض...</span>
-                {Array.from({ length: 3 }, (_, i) => (
-                  <div key={i} className="h-56 rounded-md animate-pulse motion-reduce:animate-none bg-surface-tint" aria-hidden="true" />
-                ))}
-              </div>
-            ) : promoError ? (
-              <div role="alert" className="notice notice-error flex flex-wrap items-center justify-between gap-3">
-                <span>{promoError}</span>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setPromoError(null); setPromotions(null); setPromoAttempt((n) => n + 1); }}>
-                  حاولي تاني
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
-                {shownPromotions.map((p) => <PromotionOfferCard key={p.id} promotion={p} />)}
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {offers.length > 0 && (
-        <section id="offers" aria-labelledby="home-offers" className={`section scroll-mt-24 ${bg(toneOf('offers'))}`}>
-          <div className="page-container">
-            <SectionHeader
-              id="home-offers"
-              kicker="لفترة محدودة"
-              kickerTone="sale"
-              title="العروض والتخفيضات"
-              description="أسعار مخفضة على مختارات من منتجاتنا لفترة محدودة."
-              link={{ href: '/products?offers=1', label: 'كل العروض' }}
-            />
-            <div className={productGrid}>
-              {offers.map((p) => <ProductCard key={p.id} product={p} />)}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* Every running offer in one section — bundles, cart discounts/gifts/
+          free shipping, routines priced below their products and sale-price
+          products. A type with nothing running is left out; nothing at all →
+          the section is hidden (the server never sends drafts, scheduled,
+          ended or used-up offers). */}
+      <HomeOffers
+        className={bg(toneOf('offers'))}
+        promotions={promotions}
+        promoLoading={promoLoading}
+        promoError={promoError}
+        onRetryPromotions={() => { setPromoError(null); setPromotions(null); setPromoAttempt((n) => n + 1); }}
+        routines={routineOffers}
+        products={offers}
+      />
 
       {/* Featured products — only the staff selection. Fewer than 8 → fewer
           cards; none → the section is hidden (never filled automatically). */}

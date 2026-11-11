@@ -17,7 +17,7 @@ export default function SectionHeader({
   description?: string;
   link?: { href: string; label: string };
   align?: 'start' | 'center';
-  /** `sale` → clay, for offers. */
+  /** `sale` → the offer colour (--color-sale). */
   kickerTone?: 'primary' | 'sale';
   /** id for the heading, so the section can be `aria-labelledby` it. */
   id?: string;
@@ -26,7 +26,7 @@ export default function SectionHeader({
   return (
     <div className={`mb-8 lg:mb-10 flex gap-4 ${centered ? 'flex-col items-center text-center' : 'flex-wrap items-end justify-between'}`}>
       <div className={centered ? 'max-w-2xl flex flex-col items-center' : 'min-w-0 max-w-2xl'}>
-        {kicker && <span className={`kicker ${kickerTone === 'sale' ? '!text-clay' : ''}`}>{kicker}</span>}
+        {kicker && <span className={`kicker ${kickerTone === 'sale' ? '!text-sale' : ''}`}>{kicker}</span>}
         <h2 id={id} className="text-headline-md lg:text-headline-lg">{title}</h2>
         {description && <p className="mt-2 text-body text-ink-muted">{description}</p>}
       </div>

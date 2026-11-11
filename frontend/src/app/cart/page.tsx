@@ -226,7 +226,7 @@ export default function CartPage() {
       <div className="mx-auto max-w-xl px-5 py-16">
         <div className="flex justify-center mb-8"><Steps current={2} /></div>
         <Panel className="text-center !p-10">
-          <span className="mx-auto mb-5 w-16 h-16 rounded-full flex items-center justify-center bg-sage-light text-success">
+          <span className="mx-auto mb-5 w-16 h-16 rounded-full flex items-center justify-center bg-primary-light text-success">
             <Icon name="checkCircle" size={34} />
           </span>
           <h1 className="text-headline-md mb-2">تم استلام طلبك بنجاح!</h1>
@@ -282,7 +282,7 @@ export default function CartPage() {
         <div className="flex flex-col gap-6 order-2 lg:order-1">
           <Panel>
             <div className="flex items-center gap-3 mb-6">
-              <span className="w-11 h-11 rounded-full flex items-center justify-center flex-none bg-sage-light text-primary-ink">
+              <span className="w-11 h-11 rounded-full flex items-center justify-center flex-none bg-primary-light text-primary-ink">
                 <Icon name="truck" size={20} />
               </span>
               <div>

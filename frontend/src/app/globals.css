@@ -1,44 +1,46 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   EcoBel design tokens — "Botanical Atelier" (design-system/ecobel/MASTER.md
-   is the written source of truth; this file is its code). Tailwind turns
-   every token into a utility (bg-primary, text-ink-muted, text-headline-lg,
-   rounded-md…) AND a CSS variable (var(--color-primary)…). Never hardcode a
-   hex value in a component — add a role here instead.
+   EcoBel design tokens — "Botanical Atelier" layout and type with the EcoBel
+   brand palette (restored 2026-11-11; design-system/ecobel/MASTER.md is the
+   written source of truth; this file is its code). The same brand values
+   are used by the admin (ecobel-accounting-system frontend/src/index.css).
+   Tailwind turns every token into a utility (bg-primary, text-ink-muted,
+   text-headline-lg, rounded-md…) AND a CSS variable (var(--color-primary)…).
+   Never hardcode a hex value in a component — add a role here instead.
 
    Contrast (WCAG 2.x) is noted per role; every text pair is ≥ 4.5:1.
+   Brand teal #49C0B7 is a FILL: teal text, or white on teal, is only
+   ~2.4:1, so brand-hue text uses --color-primary-ink (#1F6E69).
    ========================================================================== */
 @theme static {
   /* Actions & brand */
-  --color-primary: #1f1c18;        /* ink: THE action colour — primary buttons, selected chips, count badges (white on it 17:1) */
-  --color-on-primary: #ffffff;
-  --color-primary-dark: #3a352f;   /* hover/pressed fill (white 12.1:1); focus ring */
-  --color-primary-light: #efe9df;  /* quiet hover tint */
-  --color-primary-ink: #4a5740;    /* deep sage TEXT: links, active nav, kickers (7.7:1 white, 7.3:1 canvas) */
-  --color-sage: #56644a;           /* sage icons and marks (6.3:1 white) */
-  --color-sage-light: #e7ebdf;     /* sage tint panels / icon tiles (ink on it 14:1) */
-  --color-clay: #9a4a2a;           /* offers: sale price, discount text (6.2:1 white, 5.9:1 canvas) — never a button */
-  --color-accent: #f6e6dc;         /* clay-light: discount/offer badge fill */
-  --color-on-accent: #7a3a20;      /* text on clay-light (7.2:1) */
-  --color-brand-deep: #1f1c18;     /* deep panels: footer, closing band (ivory text ≥ 11:1) */
-  --color-rating: #8f5a0b;         /* stars (dataset gold #A16207 deepened; 5.8:1 white) */
+  --color-primary: #49c0b7;        /* brand teal: primary buttons, selected chips, count badges (fill only) */
+  --color-on-primary: #263b38;     /* text/icons on a teal fill (5.4:1) */
+  --color-primary-dark: #247f79;   /* dark teal: hover/pressed fill (white text 4.8:1), brand icons and marks (≥ 3:1 graphics) */
+  --color-on-primary-dark: #ffffff;
+  --color-primary-light: #DDF3F0;  /* light mint: brand tint panels, icon tiles, quiet hover (ink 10.3:1, primary-ink 5.2:1) */
+  --color-primary-ink: #1f6e69;    /* accessible dark teal TEXT: links, active nav, kickers (6.0:1 white, 5.6:1 canvas) */
+  --color-accent: #e8b98a;         /* warm accent: offer/discount badge fill */
+  --color-on-accent: #263b38;      /* text on the accent (6.7:1) */
+  --color-brand-deep: #263b38;     /* deep panels: footer, promo bar, closing band (off-white text 11.2:1) */
+  --color-rating: #8f5a0b;         /* stars (5.8:1 white) */
 
   /* Surfaces */
-  --color-canvas: #fbf8f3;         /* page background: warm ivory */
+  --color-canvas: #f7f8f5;         /* page background: off-white */
   --color-surface: #ffffff;        /* cards, header, inputs, dialogs */
-  --color-surface-tint: #f4eee5;   /* sand: image wells, alternate sections, quiet panels */
-  --color-surface-muted: #ece4d8;  /* skeletons, neutral chips, inactive toggles */
-  --color-line: #e6ded2;           /* hairlines */
-  --color-line-strong: #8c8273;    /* input borders (3.8:1 — visible boundary ≥ 3:1) */
+  --color-surface-tint: #eef3f1;   /* image wells, quiet panels, hover fills (muted text 4.8:1) */
+  --color-surface-muted: #e6eeeb;  /* skeletons, neutral chips, inactive toggles */
+  --color-line: #e2eae7;           /* hairlines */
+  --color-line-strong: #7c8c88;    /* input borders (3.5:1 — visible boundary ≥ 3:1) */
 
   /* Text */
-  --color-ink: #1f1c18;            /* 16:1 canvas */
-  --color-ink-secondary: #4a4540;  /* 8.9:1 canvas */
-  --color-ink-muted: #6b645c;      /* 5.5:1 canvas, 5.05:1 sand, 4.6:1 surface-muted */
+  --color-ink: #263b38;            /* main text (11.2:1 canvas) */
+  --color-ink-secondary: #5e6e6b;  /* secondary text (5.0:1 canvas) */
+  --color-ink-muted: #5e6e6b;      /* meta text, placeholders (5.4 white, 5.0 canvas, 4.8 tint) */
 
-  /* Semantic — always with an icon or words */
-  --color-sale: #9a4a2a;           /* sale prices (clay) + struck regular price */
+  /* Semantic — always with an icon or words; kept apart from the brand hues */
+  --color-sale: #8f5523;           /* sale price + offer text: the accent deepened for text (6.0:1 white, 5.6:1 canvas) */
   --color-success: #2f6b3a;        /* 6.4:1 white */
   --color-success-strong: #24552d;
   --color-warning: #8a5300;        /* 6.3:1 white */
@@ -74,9 +76,9 @@
   --radius-lg: 1.5rem;
 
   /* Elevation — hairlines separate; shadows only for things that float. */
-  --shadow-soft: 0 1px 2px rgb(31 28 24 / 0.05);
-  --shadow-raised: 0 10px 30px -12px rgb(31 28 24 / 0.18), 0 2px 6px -2px rgb(31 28 24 / 0.06);
-  --shadow-overlay: 0 24px 60px -20px rgb(31 28 24 / 0.35), 0 4px 12px -4px rgb(31 28 24 / 0.1);
+  --shadow-soft: 0 1px 2px rgb(38 59 56 / 0.05);
+  --shadow-raised: 0 10px 30px -12px rgb(38 59 56 / 0.18), 0 2px 6px -2px rgb(38 59 56 / 0.06);
+  --shadow-overlay: 0 24px 60px -20px rgb(38 59 56 / 0.35), 0 4px 12px -4px rgb(38 59 56 / 0.1);
 
   /* Motion */
   --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -113,7 +115,7 @@ h1, h2, h3 {
 }
 
 ::selection {
-  background: var(--color-sage-light);
+  background: var(--color-primary-light);
   color: var(--color-ink);
 }
 
@@ -183,10 +185,10 @@ p, li, dd, td {
 }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-ink); }
-/* One action colour across the whole site: ink. Offers (clay) and the
-   brand sage are never used for a clickable action. */
+/* One action colour across the whole site: brand teal. The offer colour and
+   the accent are never used for a clickable action. */
 .btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
-.btn-primary:hover:not(:disabled) { background: var(--color-primary-dark); }
+.btn-primary:hover:not(:disabled), .btn-primary:active:not(:disabled) { background: var(--color-primary-dark); color: var(--color-on-primary-dark); }
 .btn-secondary { background: transparent; color: var(--color-ink); border-color: var(--color-ink); }
 .btn-secondary:hover:not(:disabled) { background: var(--color-surface-tint); }
 .btn-quiet { background: transparent; color: var(--color-ink); }
@@ -195,7 +197,7 @@ p, li, dd, td {
 .btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-error) 85%, var(--color-ink)); }
 .btn-sm { min-height: 44px; padding: 0 16px; font-size: var(--text-label); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-/* On a deep (ink) panel: ivory fill, ink text. */
+/* On a deep (brand-deep) panel: off-white fill, ink text. */
 .btn-on-dark { background: var(--color-canvas); color: var(--color-ink); }
 .btn-on-dark:hover:not(:disabled) { background: var(--color-surface); }
 .btn-on-dark:focus-visible { box-shadow: 0 0 0 2px var(--color-brand-deep), 0 0 0 4px var(--color-canvas); }
@@ -229,7 +231,7 @@ p, li, dd, td {
 }
 .link-underline:hover { background-size: 100% 1px; }
 
-/* Small label above a section heading — deep sage, slightly tracked. */
+/* Small label above a section heading — accessible dark teal, slightly tracked. */
 .kicker {
   display: inline-flex;
   align-items: center;
@@ -280,12 +282,12 @@ p, li, dd, td {
   align-items: center;
   height: 2rem;
   overflow: hidden;
-  background: var(--color-primary-ink);   /* deep sage, ivory text 7.3:1 */
+  background: var(--color-primary-ink);   /* accessible dark teal, off-white text 5.6:1 */
   color: var(--color-canvas);
   font-size: var(--text-label);
   font-weight: 500;
 }
-.announcement-bar[data-theme="brand"] { background: var(--color-sage-light); color: var(--color-ink); }
+.announcement-bar[data-theme="brand"] { background: var(--color-primary-light); color: var(--color-ink); }
 .announcement-bar[data-theme="accent"] { background: var(--color-accent); color: var(--color-on-accent); }
 .announcement-bar[data-theme="light"] { background: var(--color-surface); color: var(--color-ink); border-bottom: 1px solid var(--color-line); }
 @media (max-width: 767px) { .announcement-bar[data-visibility="desktop"] { display: none; } }
@@ -527,22 +529,30 @@ html[data-promo-dismissed] .promo-bar {
   .group:hover .zoom-on-hover { transform: scale(1.03); }
 }
 
-/* Carousel controls (hero) — round, always visible and keyboard reachable. */
-.hero-control {
+/* Hero autoplay pause — no visible control bar; this button stays off-screen
+   until a keyboard user tabs to it (WCAG 2.2.2 pause mechanism), then shows
+   over the banner's corner. Mouse hover and focus also pause autoplay. */
+.hero-pause {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-start: 12px;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
   border-radius: 9999px;
   background: var(--color-surface);
   color: var(--color-ink);
-  border: 1px solid var(--color-line);
-  box-shadow: var(--shadow-soft);
-  transition: background-color .15s ease-out, color .15s ease-out, border-color .15s ease-out;
+  box-shadow: var(--shadow-raised);
+  font-size: var(--text-label);
+  font-weight: 600;
+  clip-path: inset(50%);
+  opacity: 0;
 }
-.hero-control:hover { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
-.hero-control:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 9999px; }
+.hero-pause:focus-visible { clip-path: none; opacity: 1; outline: 2px solid var(--color-ink); outline-offset: 2px; }
 
 /* Previous/next photo on the product page gallery (components/ProductGallery.tsx). */
 .gallery-nav {

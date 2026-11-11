@@ -157,7 +157,7 @@ function ProductsContent({ initial }: { initial: CatalogInitial | null }) {
           </nav>
           <h1 className="text-headline-md lg:text-display font-semibold text-start">{title}</h1>
           {query.promotion && (
-            <p className="mt-2 text-body text-clay font-semibold">
+            <p className="mt-2 text-body text-sale font-semibold">
               {activePromotion ? activePromotion.summary : 'العرض ده مش متاح دلوقتي'}
               {' · '}
               <Link href={`/products${toSearch({ ...query, promotion: undefined, page: 1 })}`} className="link-underline text-ink-muted font-normal">كل المنتجات</Link>

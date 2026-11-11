@@ -40,43 +40,42 @@ colour** (their bottles are magenta, blue, purple and green) — the UI stays qu
 
 ## 2. Colour
 
+The EcoBel brand palette (restored 2026-11-11; the Botanical Atelier ink/sage/clay palette is
+retired — layout, type and components are unchanged). The admin uses the same brand values.
 All pairs measured (WCAG 2.x relative luminance). Body text ≥ 4.5:1, large text/UI ≥ 3:1.
 
 ### Brand & actions
 
 | Role | Token | Hex | Use | Contrast |
 |---|---|---|---|---|
-| Primary (action) | `--color-primary` | `#1F1C18` | Primary buttons, selected chips, active pagination, count badges | white on it 16.97:1 |
-| On primary | `--color-on-primary` | `#FFFFFF` | Text/icons on primary | — |
-| Primary hover | `--color-primary-dark` | `#3A352F` | Hover/pressed fill; focus ring | white 12.1:1 |
-| Primary light | `--color-primary-light` | `#EFE9DF` | Hover tints for quiet controls | — |
-| Brand sage (text) | `--color-primary-ink` | `#4A5740` | Links, active nav, kickers, brand-hue text | 7.7 white / 7.3 canvas |
-| Sage | `--color-sage` | `#56644A` | Icons, botanical accents, "in stock" mark | 6.3 white |
-| Sage light | `--color-sage-light` | `#E7EBDF` | Brand tint panels, icon tiles | ink 14.0 |
-| Clay (offers) | `--color-clay` | `#9A4A2A` | Sale price, discount text, offer kicker | 6.2 white / 5.9 canvas |
-| Clay light | `--color-accent` | `#F6E6DC` | Offer/discount badge fill (with `--color-on-accent`) | clay 5.1 |
-| On accent | `--color-on-accent` | `#7A3A20` | Text on clay-light | 7.2 |
-| Deep panel | `--color-brand-deep` | `#1F1C18` | Footer, closing band | white 16.97 |
-| Rating | `--color-rating` | `#8F5A0B` | Star ratings (dataset gold `#A16207`, deepened) | 5.8 white |
+| Primary (brand teal, action) | `--color-primary` | `#49C0B7` | Primary buttons, selected chips, count badges — a FILL only | on-primary 5.4:1 |
+| On primary | `--color-on-primary` | `#263B38` | Text/icons on teal | — |
+| Dark teal | `--color-primary-dark` | `#247F79` | Hover/pressed fill (white text via `--color-on-primary-dark`), brand icons and marks | white 4.8:1 |
+| Light mint | `--color-primary-light` | `#DDF3F0` | Brand tint panels, icon tiles, selection | ink 10.3 / primary-ink 5.2 |
+| Accessible dark teal (text) | `--color-primary-ink` | `#1F6E69` | Links, active nav, kickers, brand-hue text, announcement bar fill | 6.0 white / 5.6 canvas |
+| Accent | `--color-accent` | `#E8B98A` | Offer/discount badge fill (with `--color-on-accent`) | — |
+| On accent | `--color-on-accent` | `#263B38` | Text on the accent | 6.7 |
+| Deep panel | `--color-brand-deep` | `#263B38` | Footer, promo bar, closing band | off-white 11.2 |
+| Rating | `--color-rating` | `#8F5A0B` | Star ratings | 5.8 white |
 
 ### Surfaces & lines
 
 | Role | Token | Hex | Use |
 |---|---|---|---|
-| Canvas | `--color-canvas` | `#FBF8F3` | Page background (warm ivory) |
+| Canvas | `--color-canvas` | `#F7F8F5` | Page background (off-white) |
 | Surface | `--color-surface` | `#FFFFFF` | Cards, header, inputs, dialogs |
-| Surface tint | `--color-surface-tint` | `#F4EEE5` | Sand: product image wells, alternating sections, quiet panels |
-| Surface muted | `--color-surface-muted` | `#ECE4D8` | Skeletons, neutral chips, inactive toggles |
-| Line | `--color-line` | `#E6DED2` | Hairlines, card borders, dividers |
-| Line strong | `--color-line-strong` | `#8C8273` | Input borders that must be seen (3.8:1, ≥ 3:1 non-text) |
+| Surface tint | `--color-surface-tint` | `#EEF3F1` | Product image wells, quiet panels, hover fills |
+| Surface muted | `--color-surface-muted` | `#E6EEEB` | Skeletons, neutral chips, inactive toggles |
+| Line | `--color-line` | `#E2EAE7` | Hairlines, card borders, dividers |
+| Line strong | `--color-line-strong` | `#7C8C88` | Input borders that must be seen (3.5:1, ≥ 3:1 non-text) |
 
 ### Text
 
-| Role | Token | Hex | Contrast (canvas / white / sand) |
+| Role | Token | Hex | Contrast (canvas / white / tint) |
 |---|---|---|---|
-| Ink | `--color-ink` | `#1F1C18` | 16.0 / 17.0 / 14.7 |
-| Ink secondary | `--color-ink-secondary` | `#4A4540` | 8.9 / 9.5 / 8.2 |
-| Ink muted | `--color-ink-muted` | `#6B645C` | 5.5 / 5.8 / 5.05 (4.6 on surface-muted) |
+| Ink (main text) | `--color-ink` | `#263B38` | 11.2 / 11.9 / 10.6 |
+| Ink secondary | `--color-ink-secondary` | `#5E6E6B` | 5.0 / 5.4 / 4.8 |
+| Ink muted | `--color-ink-muted` | `#5E6E6B` | 5.0 / 5.4 / 4.8 |
 
 ### Semantic (kept apart from brand hues; always paired with an icon or text)
 
@@ -86,10 +85,12 @@ All pairs measured (WCAG 2.x relative luminance). Body text ≥ 4.5:1, large tex
 | Warning | `#8A5300` | 6.3 |
 | Error | `#B3261E` | 6.5 |
 | Info | `#2B5C9E` | 6.7 |
-| Sale price | `--color-sale` = clay `#9A4A2A` + strike-through regular price | 6.2 |
+| Sale / offer text | `--color-sale` `#8F5523` (the accent deepened for text) + strike-through regular price | 6.0 (5.6 canvas) |
 
-**Rules:** one action colour (ink). Clay is never a button. Sage is never a large fill behind body
-text except `sage-light`. Colour never carries meaning alone (badges have words, states have icons).
+**Rules:** one action colour (brand teal, dark text on it; dark teal + white on hover). Teal is
+never text — brand-hue text is `--color-primary-ink`. The accent is a badge fill, never a button or
+text; offer text is `--color-sale`. Colour never carries meaning alone (badges have words, states
+have icons).
 
 ---
 
@@ -246,8 +247,9 @@ tab. `prefers-reduced-motion: reduce` → no slide/scale/pulse animation (static
 * Pointer targets ≥ 44×44px for primary controls (min 24×24 for inline ones).
 * Forms: visible labels, errors next to the field (`aria-describedby`, `role="alert"`), inline
   validation on blur, submit feedback (loading → success/error).
-* Carousel: pause on hover/focus, previous/next buttons, slide position announced, no autoplay with
-  reduced motion.
+* Carousel: pause on hover/focus, slide position announced, no autoplay with reduced motion. The
+  homepage hero shows no visible controls (owner decision 2026-11-11, see pages/home.md); its pause
+  button is revealed on keyboard focus.
 * Live counts (cart, results) announced via `role="status"`.
 * RTL: `html[dir=rtl]`; layout uses logical properties (`ms/me/ps/pe/start/end`, `inset-inline`);
   numbers, prices and English names isolated with `dir="ltr"`/`dir="auto"`.

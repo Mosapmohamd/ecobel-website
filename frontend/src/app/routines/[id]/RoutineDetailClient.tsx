@@ -136,7 +136,7 @@ export default function RoutineDetailClient({
               const available = it.product.max_quantity > 0;
               return (
                 <li key={it.product.id} className="flex items-center gap-4 py-3 border-b border-line last:border-b-0">
-                  <span className="w-7 h-7 flex-none rounded-full bg-sage-light text-primary-ink text-label font-semibold flex items-center justify-center">
+                  <span className="w-7 h-7 flex-none rounded-full bg-primary-light text-primary-ink text-label font-semibold flex items-center justify-center">
                     {(i + 1).toLocaleString('ar-EG')}
                   </span>
                   <Link href={`/products/${it.product.id}`} className="relative w-16 h-16 flex-none rounded overflow-hidden bg-surface-tint" tabIndex={-1} aria-hidden="true">

@@ -139,7 +139,7 @@ export default function CategoryIconRow({
                 className="group h-full flex flex-col items-center text-center gap-4 rounded-md bg-surface-tint px-3 py-6 lg:py-7 transition-colors hover:bg-surface-muted"
               >
                 <span className="w-16 h-16 rounded-full flex items-center justify-center bg-surface transition-transform duration-300 motion-safe:group-hover:-translate-y-0.5">
-                  <Icon color="var(--color-sage)" />
+                  <Icon color="var(--color-primary-dark)" />
                 </span>
                 <span>
                   <span className="block text-label-lg font-semibold leading-snug">{label}</span>

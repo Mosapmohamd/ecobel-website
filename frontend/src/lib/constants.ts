@@ -29,6 +29,9 @@ export const PROMO_DISMISS_KEY = 'ecobel_promo_dismissed';
 /** How many on-offer products the homepage shows. */
 export const HOME_OFFERS_SHOWN = 8;
 
+/** Routines priced below their products shown in the homepage offers. */
+export const HOME_ROUTINE_OFFERS_SHOWN = 3;
+
 /** Routines are their own catalog section, with their own pages. */
 export const ROUTINES_PATH = '/routines';
 export const ROUTINES_LABEL = 'الروتينات';

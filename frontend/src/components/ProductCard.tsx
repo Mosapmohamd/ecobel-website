@@ -61,7 +61,7 @@ export default function ProductCard({ product }: { product: Product }) {
               toast.show('اتشال المنتج من المفضلة', { tone: 'info', action: { label: 'تراجع', onClick: () => toggle(product.id) } });
             }
           }}
-          className={`icon-btn absolute top-2 left-2 !bg-surface shadow-soft hover:!bg-surface-muted ${wished ? 'text-clay' : 'text-ink'}`}
+          className={`icon-btn absolute top-2 left-2 !bg-surface shadow-soft hover:!bg-surface-muted ${wished ? 'text-sale' : 'text-ink'}`}
         >
           <Icon name="heart" size={19} style={{ fill: wished ? 'currentColor' : 'none' }} />
         </button>
