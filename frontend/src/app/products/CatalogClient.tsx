@@ -174,7 +174,7 @@ function ProductsContent({ initial }: { initial: CatalogInitial | null }) {
 
       <div className="page-container py-8 lg:py-10">
         {activePromotion?.type === 'bundle' && <BundleOfferCard promotionId={activePromotion.id} className="mb-8 max-w-2xl" />}
-        <nav aria-label="الفئات" className="flex gap-2 overflow-x-auto scrollbar-hide -mx-5 px-5 md:-mx-8 md:px-8 lg:mx-0 lg:px-0 lg:flex-wrap py-1 mb-6">
+        <nav aria-label="تصفية حسب الفئة" className="flex gap-2 overflow-x-auto scrollbar-hide -mx-5 px-5 md:-mx-8 md:px-8 lg:mx-0 lg:px-0 lg:flex-wrap py-1 mb-6">
           <Link href={`/products${toSearch({ q: query.q })}`} className={CHIP} aria-current={!query.categoryId ? 'page' : undefined}>
             الكل
             {totalAll > 0 && <span className="chip-count tabular">{totalAll.toLocaleString('ar-EG')}</span>}
@@ -256,8 +256,9 @@ function ProductsContent({ initial }: { initial: CatalogInitial | null }) {
   );
 }
 
-/** Sort, price range and "offers only" — the same controls on every
- * screen size; price applies on submit, the rest immediately. */
+/** Sort, price range and "offers only"; price applies on submit, the rest
+ * immediately. On phones they sit behind a toggle so the first screen shows
+ * products, not controls; larger screens always show them. */
 function Filters({ query, onApply, hasFilters }: { query: Query; onApply: (c: Partial<Query>) => void; hasFilters: boolean }) {
   const [min, setMin] = useState(query.minPrice?.toString() ?? '');
   const [max, setMax] = useState(query.maxPrice?.toString() ?? '');
@@ -271,6 +272,8 @@ function Filters({ query, onApply, hasFilters }: { query: Query; onApply: (c: Pa
   }
 
   const [priceError, setPriceError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const active = (query.minPrice !== undefined || query.maxPrice !== undefined ? 1 : 0) + (query.onOffer ? 1 : 0) + (query.sort !== 'newest' ? 1 : 0);
 
   function applyPrice(e: FormEvent) {
     e.preventDefault();
@@ -285,7 +288,25 @@ function Filters({ query, onApply, hasFilters }: { query: Query; onApply: (c: Pa
   }
 
   return (
-    <div className="mb-8 py-4 border-y border-line flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-8">
+    <div className="mb-8 border-y border-line">
+    <button
+      type="button"
+      onClick={() => setOpen((o) => !o)}
+      aria-expanded={open}
+      aria-controls="catalog-filters"
+      className="lg:hidden w-full flex items-center justify-between min-h-12 py-2 text-body-sm font-semibold text-ink"
+    >
+      <span className="inline-flex items-center gap-2">
+        فلترة وترتيب
+        {active > 0 && (
+          <span className="min-w-6 h-6 px-1.5 rounded-full bg-primary text-on-primary text-[12px] inline-flex items-center justify-center tabular">
+            {active.toLocaleString('ar-EG')}
+          </span>
+        )}
+      </span>
+      <Icon name="chevronDown" size={18} className={`transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
+    </button>
+    <div id="catalog-filters" className={`${open ? 'flex' : 'hidden'} lg:flex pb-4 lg:py-4 flex-col lg:flex-row lg:items-center gap-4 lg:gap-8`}>
       <label className="flex items-center gap-3 text-body-sm">
         <span className="flex-none font-semibold text-ink">ترتيب حسب</span>
         <select
@@ -329,6 +350,7 @@ function Filters({ query, onApply, hasFilters }: { query: Query; onApply: (c: Pa
           إعادة تعيين الفلاتر
         </button>
       )}
+    </div>
     </div>
   );
 }

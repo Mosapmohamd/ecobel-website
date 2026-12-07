@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { reviewApi, type Review } from '@/lib/api';
 import { Stars } from './ReviewsSection';
+import { arNum } from '@/lib/constants';
 
 type Status = 'loading' | 'ready' | 'empty' | 'error';
 
@@ -69,7 +70,7 @@ export default function HomeReviews({ productIds, tone = 'tint' }: { productIds:
           {total > 0 && (
             <div className="flex items-center gap-2">
               <Stars value={average} size={18} />
-              <span className="text-label-lg font-bold">{average.toFixed(1)}</span>
+              <span className="text-label-lg font-bold">{arNum(average, 1)}</span>
               <span className="text-body-sm text-ink-muted">({total.toLocaleString('ar-EG')} تقييم)</span>
             </div>
           )}

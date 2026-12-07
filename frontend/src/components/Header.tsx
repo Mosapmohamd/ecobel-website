@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCart } from '@/lib/cart';
 import { useWishlist } from '@/lib/wishlist';
 import { useAuth } from '@/lib/auth';
@@ -10,15 +10,36 @@ import { catalogApi, type Category } from '@/lib/api';
 import { ROUTINES_LABEL, ROUTINES_PATH } from '@/lib/constants';
 import Icon from './Icon';
 
-const NAV = [
-  { href: '/', label: 'الرئيسية', match: (p: string) => p === '/' },
-  { href: '/products', label: 'كل المنتجات', match: (p: string) => p.startsWith('/products') },
-  { href: ROUTINES_PATH, label: ROUTINES_LABEL, match: (p: string) => p.startsWith(ROUTINES_PATH) },
+// `offers`: the catalog is showing only discounted items (?offers=1).
+type Match = (pathname: string, offers: boolean) => boolean;
+const NAV: { href: string; label: string; match: Match }[] = [
+  { href: '/', label: 'الرئيسية', match: (p) => p === '/' },
+  { href: '/products', label: 'كل المنتجات', match: (p, offers) => p.startsWith('/products') && !offers },
+  { href: '/products?offers=1', label: 'العروض', match: (p, offers) => p === '/products' && offers },
+  { href: ROUTINES_PATH, label: ROUTINES_LABEL, match: (p) => p.startsWith(ROUTINES_PATH) },
 ];
-const NAV_AFTER = [
-  { href: '/about', label: 'عن الشركة', match: (p: string) => p.startsWith('/about') },
-  { href: '/track', label: 'تتبع طلبك', match: (p: string) => p.startsWith('/track') },
+const NAV_AFTER: { href: string; label: string; match: Match }[] = [
+  { href: '/about', label: 'عن الشركة', match: (p) => p.startsWith('/about') },
+  { href: '/track', label: 'تتبع طلبك', match: (p) => p.startsWith('/track') },
 ];
+
+/** Renders nav links with their active state. Reading the query string
+ * needs a Suspense boundary; the fallback (used when the page is prerendered)
+ * is the same links judged by the path alone. */
+function NavLinks({ items, render }: { items: typeof NAV; render: (n: (typeof NAV)[number], active: boolean) => ReactNode }) {
+  const pathname = usePathname();
+  const byPath = <>{items.map((n) => render(n, n.match(pathname, false)))}</>;
+  return (
+    <Suspense fallback={byPath}>
+      <NavLinksWithQuery items={items} render={render} pathname={pathname} />
+    </Suspense>
+  );
+}
+
+function NavLinksWithQuery({ items, render, pathname }: { items: typeof NAV; render: (n: (typeof NAV)[number], active: boolean) => ReactNode; pathname: string }) {
+  const offers = useSearchParams().get('offers') === '1';
+  return <>{items.map((n) => render(n, n.match(pathname, offers)))}</>;
+}
 
 function NavLink({ href, label, active }: { href: string; label: string; active: boolean }) {
   return (
@@ -112,7 +133,6 @@ export default function Header({ initialCategories = null }: { initialCategories
   const { count: wishCount } = useWishlist();
   const { customer, token } = useAuth();
   const router = useRouter();
-  const pathname = usePathname();
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState<Category[]>(initialCategories ?? []);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -191,9 +211,9 @@ export default function Header({ initialCategories = null }: { initialCategories
         </div>
 
         <nav aria-label="القائمة الرئيسية" className="hidden xl:flex items-center gap-8 h-full flex-none">
-          {NAV.map((n) => <NavLink key={n.href} href={n.href} label={n.label} active={n.match(pathname)} />)}
+          <NavLinks items={NAV} render={(n, active) => <NavLink key={n.href} href={n.href} label={n.label} active={active} />} />
           {categories.length > 0 && <CategoriesMenu categories={categories} />}
-          {NAV_AFTER.map((n) => <NavLink key={n.href} href={n.href} label={n.label} active={n.match(pathname)} />)}
+          <NavLinks items={NAV_AFTER} render={(n, active) => <NavLink key={n.href} href={n.href} label={n.label} active={active} />} />
         </nav>
 
         <div className="flex items-center justify-end gap-2 lg:gap-3 flex-1 min-w-0">
@@ -227,17 +247,20 @@ export default function Header({ initialCategories = null }: { initialCategories
           <div className="page-container py-5">
             {customer && <p className="mb-2 text-body-sm text-ink-muted">أهلًا {customer.name.split(' ')[0]}</p>}
             <nav aria-label="القائمة الرئيسية" className="flex flex-col text-body font-medium mb-6">
-              {[...NAV, ...NAV_AFTER].map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  aria-current={n.match(pathname) ? 'page' : undefined}
-                  className={`flex items-center justify-between py-3.5 border-b border-line ${n.match(pathname) ? 'text-primary-ink font-semibold' : 'text-ink'}`}
-                >
-                  {n.label}
-                  <Icon name="chevronLeft" size={16} className="text-ink-muted" />
-                </Link>
-              ))}
+              <NavLinks
+                items={[...NAV, ...NAV_AFTER]}
+                render={(n, active) => (
+                  <Link
+                    key={n.href}
+                    href={n.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex items-center justify-between py-3.5 border-b border-line ${active ? 'text-primary-ink font-semibold' : 'text-ink'}`}
+                  >
+                    {n.label}
+                    <Icon name="chevronLeft" size={16} className="text-ink-muted" />
+                  </Link>
+                )}
+              />
               <Link href={accountHref} className="flex items-center justify-between py-3.5 border-b border-line text-ink">
                 {accountLabel}
                 <Icon name="user" size={16} className="text-ink-muted" />
