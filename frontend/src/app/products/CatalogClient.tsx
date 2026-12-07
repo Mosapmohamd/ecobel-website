@@ -174,7 +174,7 @@ function ProductsContent({ initial }: { initial: CatalogInitial | null }) {
 
       <div className="page-container py-8 lg:py-10">
         {activePromotion?.type === 'bundle' && <BundleOfferCard promotionId={activePromotion.id} className="mb-8 max-w-2xl" />}
-        <nav aria-label="الفئات" className="flex gap-2 overflow-x-auto scrollbar-hide -mx-5 px-5 md:-mx-8 md:px-8 lg:mx-0 lg:px-0 lg:flex-wrap py-1 mb-6">
+        <nav aria-label="تصفية حسب الفئة" className="flex gap-2 overflow-x-auto scrollbar-hide -mx-5 px-5 md:-mx-8 md:px-8 lg:mx-0 lg:px-0 lg:flex-wrap py-1 mb-6">
           <Link href={`/products${toSearch({ q: query.q })}`} className={CHIP} aria-current={!query.categoryId ? 'page' : undefined}>
             الكل
             {totalAll > 0 && <span className="chip-count tabular">{totalAll.toLocaleString('ar-EG')}</span>}
