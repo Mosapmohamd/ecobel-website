@@ -7,7 +7,7 @@ import { useToast } from '@/lib/toast';
 import { useAuth } from '@/lib/auth';
 import { pixel } from '@/lib/analytics';
 import { orderApi, catalogApi, type Order } from '@/lib/api';
-import { egp } from '@/lib/constants';
+import { arNum, egp } from '@/lib/constants';
 import ProductImage from '@/components/ProductImage';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import FieldError, { errorProps } from '@/components/FieldError';
@@ -675,7 +675,7 @@ export default function CartPage() {
 
             <div className="mt-5 pt-4 border-t grid grid-cols-3 gap-2 text-center text-[12px]" style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-secondary)' }}>
               <span className="flex flex-col items-center gap-1.5"><Icon name="leaf" size={19} className="text-primary-ink" />مكونات طبيعية</span>
-              <span className="flex flex-col items-center gap-1.5"><Icon name="return" size={19} className="text-primary-ink" />استبدال 14 يوم</span>
+              <span className="flex flex-col items-center gap-1.5"><Icon name="return" size={19} className="text-primary-ink" />استبدال {arNum(14)} يوم</span>
               <span className="flex flex-col items-center gap-1.5"><Icon name="cash" size={19} className="text-primary-ink" />الدفع عند الاستلام</span>
             </div>
           </Panel>

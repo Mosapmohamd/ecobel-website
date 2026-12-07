@@ -1,12 +1,12 @@
-import { FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
+import { arNum, egp, FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
 import Icon, { type IconName } from './Icon';
 
 /** Four purchase facts the store actually offers — a hairline row, not boxes. */
 const ITEMS: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'truck', title: 'شحن لكل المحافظات', text: `مجاني للطلبات فوق ${FREE_SHIPPING_THRESHOLD.toLocaleString('ar-EG')} ج.م` },
+  { icon: 'truck', title: 'شحن لكل المحافظات', text: `مجاني للطلبات فوق ${egp(FREE_SHIPPING_THRESHOLD)}` },
   { icon: 'leaf', title: 'مكونات طبيعية', text: 'تركيبات آمنة بدون مواد ضارة' },
   { icon: 'cash', title: 'الدفع عند الاستلام', text: 'ادفعي لما الطلب يوصلك' },
-  { icon: 'return', title: 'استبدال خلال 14 يوم', text: 'استبدال سهل بدون تعقيد' },
+  { icon: 'return', title: `استبدال خلال ${arNum(14)} يوم`, text: 'استبدال سهل بدون تعقيد' },
 ];
 
 export default function TrustStrip() {

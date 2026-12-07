@@ -19,8 +19,15 @@ export const SITE_CONTACT = {
 /** Running cart offers shown on the homepage (the rest: «كل العروض»). */
 export const HOME_PROMOTIONS_SHOWN = 6;
 
-/** Formats an EGP amount the same way everywhere ("١٬٢٥٠ ج.م"). */
-export const egp = (n: number) => `${n.toLocaleString('ar-EG')} ج.م`;
+/** Formats an EGP amount the same way everywhere ("١٬٢٥٠ ج.م"). The
+ * non-breaking space keeps the amount and the currency on one line. */
+export const egp = (n: number) => `${n.toLocaleString('ar-EG')}\u00A0ج.م`;
+
+/** Any other number shown to customers (counts, ratings, days), in the same
+ * Arabic-Indic digits as prices. Phone numbers, order numbers and codes stay
+ * as typed so they can be dialled and copied. */
+export const arNum = (n: number, fractionDigits?: number) =>
+  n.toLocaleString('ar-EG', fractionDigits === undefined ? undefined : { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits });
 
 /** sessionStorage key for "promo bar dismissed this session" (read by an
  * inline script in the root layout before first paint, and by PromoBar). */
