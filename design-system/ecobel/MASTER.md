@@ -11,6 +11,17 @@
 **Stack:** Next.js 16.3 (App Router) · React 19.2 · Tailwind CSS 4 (`@theme`) · FastAPI catalog API
 **Generated:** 2026-11-01 with UI UX Pro Max (verified domain searches — see "Provenance")
 
+> **2026-12 update — "Modern Botanical".** These override the older values further down:
+> * **Actions** use the deep teal `#1F6E69` with white text (`--color-primary`); hover is the brand ink
+>   `#263B38`. The bright brand teal `#49C0B7` is now `--color-brand-teal`: marks and decoration only.
+> * **Shape:** buttons are pills; cards `1.25rem` (`--radius-md`), feature panels `1.75rem` (`--radius-lg`).
+> * **Canvas:** soft mint-white `#F7FAF9`.
+> * **Motion** (all off with `prefers-reduced-motion`): scroll reveal on section headers (`.reveal`, pure CSS
+>   scroll-driven animation), card lift on hover, fly-to-cart + bag-icon pop, slide-out cart drawer
+>   (`components/CartDrawer.tsx`), view-transition filtering of the homepage picks, sticky add-to-cart bar on
+>   the product page. Helpers: `frontend/src/lib/motion.ts`. Timing: 150–250 ms for taps, 400–700 ms for
+>   reveals and panels, ease-out; transform and opacity only.
+
 ---
 
 ## 1. Brand concept — "Botanical Atelier"

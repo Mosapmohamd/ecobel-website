@@ -9,6 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { catalogApi, type Category } from '@/lib/api';
 import { ROUTINES_LABEL, ROUTINES_PATH } from '@/lib/constants';
 import Icon from './Icon';
+import { openCartDrawer } from '@/lib/motion';
 
 // `offers`: the catalog is showing only discounted items (?offers=1).
 type Match = (pathname: string, offers: boolean) => boolean;
@@ -183,6 +184,7 @@ export default function Header({ initialCategories = null }: { initialCategories
   // A kept session counts even while its profile is still loading/unavailable.
   const accountHref = token ? '/account' : '/account/login';
   const accountLabel = token ? 'حسابي' : 'تسجيل الدخول';
+  const onCartPages = pathname.startsWith('/cart') || pathname.startsWith('/checkout');
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface">
@@ -228,7 +230,20 @@ export default function Header({ initialCategories = null }: { initialCategories
               <Icon name="heart" size={21} />
               <CountBadge n={wishCount} />
             </Link>
-            <Link href="/cart" className="icon-btn relative" aria-label={`السلة${count ? ` (${count})` : ''}`}>
+            <Link
+              href="/cart"
+              data-cart-target
+              className="icon-btn relative"
+              aria-label={`السلة${count ? ` (${count})` : ''}`}
+              aria-haspopup={onCartPages ? undefined : 'dialog'}
+              onClick={(e) => {
+                // A plain click opens the slide-out cart; new-tab clicks, and the
+                // cart/checkout pages themselves, keep the normal link.
+                if (onCartPages || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                openCartDrawer();
+              }}
+            >
               <Icon name="bag" size={21} />
               <CountBadge n={count} />
             </Link>
