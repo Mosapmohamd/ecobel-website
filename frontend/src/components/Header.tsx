@@ -134,6 +134,7 @@ export default function Header({ initialCategories = null }: { initialCategories
   const { count: wishCount } = useWishlist();
   const { customer, token } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState<Category[]>(initialCategories ?? []);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
