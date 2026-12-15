@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { catalogApi, reviewApi, type Product, type ReviewSummary } from '@/lib/api';
 import { useCart } from '@/lib/cart';
@@ -15,6 +15,7 @@ import Icon, { type IconName } from '@/components/Icon';
 import OfferTitle from '@/components/OfferTitle';
 import { PromotionList } from '@/components/PromotionBadges';
 import { arNum, egp, FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
+import { flyToCart, openCartDrawer } from '@/lib/motion';
 
 /** Store-wide policies (the same ones the trust strip states). */
 const GUARANTEES: { icon: IconName; title: string; text: string }[] = [
@@ -48,6 +49,22 @@ export default function ProductDetailClient({
   );
   const [qty, setQty] = useState<{ id: string; value: number }>({ id, value: 1 });
   const [added, setAdded] = useState(false);
+  // Sticky add-to-cart bar: shown once the main button has scrolled up out of view.
+  const [showBar, setShowBar] = useState(false);
+  const barObserver = useRef<IntersectionObserver | null>(null);
+  const watchAddButton = useCallback((el: HTMLButtonElement | null) => {
+    barObserver.current?.disconnect();
+    barObserver.current = null;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShowBar(false);
+      return;
+    }
+    barObserver.current = new IntersectionObserver(([entry]) => {
+      setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    barObserver.current.observe(el);
+  }, []);
+  useEffect(() => () => barObserver.current?.disconnect(), []);
   const { add } = useCart();
   const { has, toggle } = useWishlist();
   const toast = useToast();
@@ -125,6 +142,14 @@ export default function ProductDetailClient({
   // Older API responses have no `images`: fall back to the main photo.
   const gallery = product.images?.length ? product.images : product.image_url ? [product.image_url] : [];
   const setQuantity = (value: number) => setQty({ id, value: Math.max(1, Math.min(product.max_quantity, value)) });
+  const addToCart = (source: HTMLElement) => {
+    add(product.id, quantity);
+    pixel.addToCart([{ id: product.id, quantity, price: product.price }]);
+    flyToCart(source);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1800);
+    toast.show(`تمت إضافة ${product.name} للسلة`, { action: { label: 'عرض السلة', onClick: openCartDrawer } });
+  };
 
   return (
     <div>
@@ -138,7 +163,7 @@ export default function ProductDetailClient({
 
       <div className="page-container py-6 lg:py-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-          <div className="md:sticky md:top-28 lg:col-span-7">
+          <div className="md:sticky md:top-28 lg:col-span-7" data-fly-source>
             <ProductGallery
               images={gallery}
               name={product.name}
@@ -219,19 +244,14 @@ export default function ProductDetailClient({
                   </button>
                 </div>
                 <button
+                  ref={watchAddButton}
                   type="button"
-                  className="btn btn-primary order-last grow basis-full min-w-0 lg:order-none lg:basis-0"
-                  onClick={() => {
-                    add(product.id, quantity);
-                    pixel.addToCart([{ id: product.id, quantity, price: product.price }]);
-                    setAdded(true);
-                    setTimeout(() => setAdded(false), 1800);
-                    toast.show(`تمت إضافة ${product.name} للسلة`, { action: { label: 'عرض السلة', href: '/cart' } });
-                  }}
+                  className={`btn btn-primary order-last grow basis-full min-w-0 lg:order-none lg:basis-0 ${added ? 'btn-added' : ''}`}
+                  onClick={(e) => addToCart(e.currentTarget)}
                 >
                   {added ? (
                     <>
-                      <Icon name="check" size={18} strokeWidth={2.5} />
+                      <Icon name="check" size={18} strokeWidth={2.5} className="pop-in" />
                       تمت الإضافة للسلة
                     </>
                   ) : (
@@ -282,6 +302,20 @@ export default function ProductDetailClient({
           <ReviewsSection productId={product.id} summary={summary} onSubmitted={loadReviews} />
         </div>
       </div>
+
+      {available && (
+        <div className="sticky-buy" data-show={showBar ? '' : undefined} aria-hidden={!showBar} inert={!showBar}>
+          <div className="page-container flex h-[72px] items-center gap-3">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-label-lg font-semibold">{product.name}</span>
+              <span className={`block text-label-lg font-bold tabular ${onOffer ? 'text-sale' : 'text-primary-ink'}`}>{egp(product.price * quantity)}</span>
+            </span>
+            <button type="button" className={`btn btn-primary flex-none ${added ? 'btn-added' : ''}`} onClick={(e) => addToCart(e.currentTarget)}>
+              {added ? <><Icon name="check" size={18} strokeWidth={2.5} className="pop-in" />تمت الإضافة</> : <><Icon name="bag" size={18} />أضيفي للسلة</>}
+            </button>
+          </div>
+        </div>
+      )}
 
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="section bg-surface border-t border-line">

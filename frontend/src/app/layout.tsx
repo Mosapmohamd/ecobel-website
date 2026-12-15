@@ -11,6 +11,7 @@ import PromoBar from "@/components/PromoBar";
 import JsonLd from "@/components/JsonLd";
 import MetaPixel from "@/components/MetaPixel";
 import ConsentBanner from "@/components/ConsentBanner";
+import CartDrawer from "@/components/CartDrawer";
 import { validPixelId } from "@/lib/metaPixel";
 import { ToastProvider } from "@/lib/toast";
 import { getAnnouncementBar, getCategories } from "@/lib/server-api";
@@ -131,6 +132,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Header initialCategories={categories} />
                 <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
                 <Footer initialCategories={categories} privacyControls={!!META_PIXEL_ID} />
+                <CartDrawer />
                 {META_PIXEL_ID && <ConsentBanner />}
               </WishlistProvider>
             </CartProvider>

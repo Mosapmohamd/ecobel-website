@@ -1,24 +1,27 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   EcoBel design tokens — "Botanical Atelier" layout and type with the EcoBel
-   brand palette (restored 2026-11-11; design-system/ecobel/MASTER.md is the
-   written source of truth; this file is its code). The same brand values
+   EcoBel design tokens — "Modern Botanical" (2026-12): deep-teal actions,
+   soft mint surfaces, pill buttons, rounder cards and calm motion, on the
+   EcoBel brand palette (design-system/ecobel/MASTER.md is the written
+   source of truth; this file is its code). The same brand values
    are used by the admin (ecobel-accounting-system frontend/src/index.css).
    Tailwind turns every token into a utility (bg-primary, text-ink-muted,
    text-headline-lg, rounded-md…) AND a CSS variable (var(--color-primary)…).
    Never hardcode a hex value in a component — add a role here instead.
 
    Contrast (WCAG 2.x) is noted per role; every text pair is ≥ 4.5:1.
-   Brand teal #49C0B7 is a FILL: teal text, or white on teal, is only
-   ~2.4:1, so brand-hue text uses --color-primary-ink (#1F6E69).
+   Actions use the deep teal #1F6E69 (white text 6.0:1). The bright brand
+   teal #49C0B7 is kept for marks and decoration only (--color-brand-teal):
+   white on it is ~2.4:1, so it never carries text.
    ========================================================================== */
 @theme static {
   /* Actions & brand */
-  --color-primary: #49c0b7;        /* brand teal: primary buttons, selected chips, count badges (fill only) */
-  --color-on-primary: #263b38;     /* text/icons on a teal fill (5.4:1) */
-  --color-primary-dark: #247f79;   /* dark teal: hover/pressed fill (white text 4.8:1), brand icons and marks (≥ 3:1 graphics) */
+  --color-primary: #1f6e69;        /* deep teal: primary buttons, selected chips, count badges (white text 6.0:1) */
+  --color-on-primary: #ffffff;     /* text/icons on the primary fill */
+  --color-primary-dark: #263b38;   /* hover/pressed fill: brand ink (white text 11.2:1) */
   --color-on-primary-dark: #ffffff;
+  --color-brand-teal: #49c0b7;     /* bright brand teal: logo marks, decoration — never behind text */
   --color-primary-light: #DDF3F0;  /* light mint: brand tint panels, icon tiles, quiet hover (ink 10.3:1, primary-ink 5.2:1) */
   --color-primary-ink: #1f6e69;    /* accessible dark teal TEXT: links, active nav, kickers (6.0:1 white, 5.6:1 canvas) */
   --color-accent: #e8b98a;         /* warm accent: offer/discount badge fill */
@@ -27,7 +30,7 @@
   --color-rating: #8f5a0b;         /* stars (5.8:1 white) */
 
   /* Surfaces */
-  --color-canvas: #f7f8f5;         /* page background: off-white */
+  --color-canvas: #f7faf9;         /* page background: soft mint-white */
   --color-surface: #ffffff;        /* cards, header, inputs, dialogs */
   --color-surface-tint: #eef3f1;   /* image wells, quiet panels, hover fills (muted text 4.8:1) */
   --color-surface-muted: #e6eeeb;  /* skeletons, neutral chips, inactive toggles */
@@ -72,8 +75,8 @@
   --radius: 0.5rem;
   --radius-xs: 0.25rem;
   --radius-sm: 0.25rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.5rem;
+  --radius-md: 1.25rem;
+  --radius-lg: 1.75rem;
 
   /* Elevation — hairlines separate; shadows only for things that float. */
   --shadow-soft: 0 1px 2px rgb(38 59 56 / 0.05);
@@ -172,8 +175,8 @@ p, li, dd, td {
   justify-content: center;
   gap: 8px;
   min-height: 48px;
-  border-radius: var(--radius);
-  padding: 0 24px;
+  border-radius: 9999px; /* pill buttons (Modern Botanical) */
+  padding: 0 26px;
   font-weight: 600;
   font-size: var(--text-label-lg);
   line-height: 1.2;
@@ -578,8 +581,82 @@ html[data-promo-dismissed] .promo-bar {
 /* Tabular figures for prices and counts that change (no width jitter). */
 .tabular { font-variant-numeric: tabular-nums; }
 
+/* ==========================================================================
+   Motion (Modern Botanical) — short, transform/opacity only, all switched
+   off for prefers-reduced-motion (bottom of this file). JS helpers live in
+   lib/motion.ts (fly-to-cart, view transitions, cart drawer event).
+   ========================================================================== */
+
+/* Product cards: the image well lifts a little on hover (pointer devices). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product-card-well { transition: transform .35s var(--ease-out-soft), box-shadow .35s var(--ease-out-soft); }
+  .product-card:hover .product-card-well { transform: translateY(-4px); box-shadow: var(--shadow-raised); }
+}
+
+/* Scroll reveal — pure CSS (scroll-driven animations, Baseline 2026).
+   Browsers without it simply show the content. Anything already in view
+   on load is shown at its final state. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+@keyframes reveal-up { from { opacity: 0; transform: translateY(24px); } }
+
+/* View transitions (lib/motion.ts withViewTransition): filtered product
+   cards glide to their new places. */
+::view-transition-group(*) {
+  animation-duration: .45s;
+  animation-timing-function: var(--ease-out-soft);
+}
+
+/* Cart drawer (components/CartDrawer.tsx): slides in from the left, where
+   the bag icon sits in the RTL header. */
+.cart-drawer-scrim {
+  background: color-mix(in srgb, var(--color-ink) 42%, transparent);
+  animation: fade-in .25s ease-out both;
+}
+.cart-drawer-panel {
+  box-shadow: var(--shadow-overlay);
+  animation: drawer-in .4s var(--ease-out-soft) both;
+}
+.cart-drawer[data-state="closing"] .cart-drawer-scrim { animation: fade-out .28s ease-in both; }
+.cart-drawer[data-state="closing"] .cart-drawer-panel { animation: drawer-out .28s ease-in both; }
+.cart-ship-fill { transition: width .7s var(--ease-out-soft), background-color .3s ease-out; }
+@keyframes drawer-in { from { transform: translateX(-100%); } }
+@keyframes drawer-out { to { transform: translateX(-100%); } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* Product page: add-to-cart bar that slides up once the main button has
+   scrolled out of view. */
+.sticky-buy {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--color-line);
+  transform: translateY(110%);
+  transition: transform .4s var(--ease-out-soft);
+}
+.sticky-buy[data-show] { transform: none; }
+
+/* "Added" confirmation on add-to-cart buttons. */
+.btn.btn-added, .btn.btn-added:hover { background: var(--color-success); color: #fff; }
+.pop-in { animation: pop-in .4s var(--ease-out-soft) both; }
+@keyframes pop-in { from { opacity: 0; transform: scale(.3) rotate(-25deg); } }
+
 @media (prefers-reduced-motion: reduce) {
   .dialog-backdrop, .dialog-panel, .toast, .menu-in { animation: none; }
+  .cart-drawer-scrim, .cart-drawer-panel, .pop-in { animation: none !important; }
+  .sticky-buy, .cart-ship-fill { transition: none; }
   .btn:active:not(:disabled) { transform: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   *, *::before, *::after { scroll-behavior: auto !important; }
 }

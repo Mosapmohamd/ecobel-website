@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { catalogApi, type Category, type Product, type PromotionPublic, type Routine } from '@/lib/api';
 import ProductCard, { ProductCardSkeleton } from '@/components/ProductCard';
@@ -16,6 +16,7 @@ import HomeOffers from '@/components/HomeOffers';
 import { HOME_OFFERS_SHOWN, ROUTINES_PATH } from '@/lib/constants';
 import { HERO_SLIDES, buildHeroSlides } from '@/lib/heroSlides';
 import { routineOffersOf } from '@/lib/offers';
+import { withViewTransition } from '@/lib/motion';
 
 type Tone = 'surface' | 'tint';
 const productGrid = 'grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 lg:gap-x-6 lg:gap-y-10';
@@ -45,6 +46,8 @@ export default function HomeClient({
   const [data, setData] = useState<HomeData | null>(initialData);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // Category filter over the featured products (filters in place, no reload).
+  const [featuredCat, setFeaturedCat] = useState('all');
 
   useEffect(() => {
     if (initialData && attempt === 0) return; // already rendered on the server
@@ -97,6 +100,13 @@ export default function HomeClient({
   const offers = data?.offers ?? [];
   const routineOffers = data?.routineOffers ?? [];
   const featuredRoutines = data?.featuredRoutines ?? [];
+  // Chips only for categories that actually have a featured product.
+  const featuredCats: [string, string][] = [];
+  featured.forEach((p) => {
+    if (p.category_id && !featuredCats.some(([cid]) => cid === p.category_id)) featuredCats.push([p.category_id, p.category_name]);
+  });
+  const activeCat = featuredCats.some(([cid]) => cid === featuredCat) ? featuredCat : 'all';
+  const shownFeatured = activeCat === 'all' ? featured : featured.filter((p) => p.category_id === activeCat);
 
   // Alternate section backgrounds over the sections actually shown, so two
   // tinted sections never sit next to each other.
@@ -161,9 +171,32 @@ export default function HomeClient({
                 </button>
               </div>
             ) : (
-              <div className={productGrid}>
-                {featured.map((p) => <ProductCard key={p.id} product={p} />)}
-              </div>
+              <>
+                {featuredCats.length > 1 && (
+                  <div role="group" aria-label="فلترة المختارات حسب الفئة" className="reveal -mx-1 mb-8 flex gap-2 overflow-x-auto scrollbar-hide px-1 pb-1">
+                    {[['all', 'الكل'] as [string, string], ...featuredCats].map(([cid, label]) => (
+                      <button
+                        key={cid}
+                        type="button"
+                        className="chip"
+                        aria-pressed={activeCat === cid}
+                        onClick={() => activeCat !== cid && withViewTransition(() => setFeaturedCat(cid))}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className={productGrid}>
+                  {/* Each card has its own view-transition name, so filtering
+                      slides the cards to their new places (lib/motion.ts). */}
+                  {shownFeatured.map((p) => (
+                    <div key={p.id} className="h-full" style={{ viewTransitionName: `fp-${p.id}` } as CSSProperties}>
+                      <ProductCard product={p} />
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </section>

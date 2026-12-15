@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
+import { CART_DRAWER_EVENT } from '@/lib/motion';
 
 /** Lightweight, non-blocking confirmations for low-stakes actions (added
  * to cart, removed with undo). Anything irreversible uses ConfirmDialog
@@ -49,6 +50,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const map = timers.current;
     return () => map.forEach((t) => clearTimeout(t));
+  }, []);
+
+  // Opening the cart drawer clears earlier toasts ("added to cart" and the
+  // like): the drawer now shows the cart, and a toast stacked above it would
+  // cover its checkout button. Toasts raised from inside the drawer (remove
+  // with undo) come after this, so they still show.
+  useEffect(() => {
+    const clear = () => {
+      timers.current.forEach((t) => clearTimeout(t));
+      timers.current.clear();
+      setToasts([]);
+    };
+    window.addEventListener(CART_DRAWER_EVENT, clear);
+    return () => window.removeEventListener(CART_DRAWER_EVENT, clear);
   }, []);
 
   return (

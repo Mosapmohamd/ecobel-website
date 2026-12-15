@@ -7,6 +7,7 @@ import { useWishlist } from '@/lib/wishlist';
 import { useToast } from '@/lib/toast';
 import { pixel } from '@/lib/analytics';
 import { egp } from '@/lib/constants';
+import { flyToCart, openCartDrawer } from '@/lib/motion';
 import ProductImage from './ProductImage';
 import Icon from './Icon';
 import OfferTitle from './OfferTitle';
@@ -26,10 +27,10 @@ export default function ProductCard({ product }: { product: Product }) {
   const href = `/products/${product.id}`;
 
   return (
-    <article className="group relative flex flex-col h-full">
+    <article className="product-card group relative flex flex-col h-full" data-fly-source>
       <div className="relative">
         <Link href={href} className="block rounded-md" tabIndex={-1} aria-hidden="true">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-surface-tint">
+          <div className="product-card-well relative aspect-[4/5] overflow-hidden rounded-md bg-surface-tint">
             <div className={`zoom-on-hover absolute inset-0 ${outOfStock ? 'opacity-60' : ''}`}>
               <ProductImage
                 src={product.image_url}
@@ -92,10 +93,11 @@ export default function ProductCard({ product }: { product: Product }) {
           type="button"
           className="btn btn-secondary btn-sm mt-3 w-full"
           disabled={outOfStock}
-          onClick={() => {
+          onClick={(e) => {
             add(product.id, 1);
             pixel.addToCart([{ id: product.id, quantity: 1, price: product.price }]);
-            toast.show(`تمت إضافة ${product.name} للسلة`, { action: { label: 'عرض السلة', href: '/cart' } });
+            flyToCart(e.currentTarget);
+            toast.show(`تمت إضافة ${product.name} للسلة`, { action: { label: 'عرض السلة', onClick: openCartDrawer } });
           }}
         >
           {outOfStock ? 'نفد من المخزون' : (
