@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
-from .. import auth, login_throttle, models, schemas
+from .. import auth, login_throttle, models, schemas, security_log
 from ..database import get_db
 from ..rate_limit import limiter
 
@@ -39,6 +39,7 @@ def register(request: Request, payload: schemas.CustomerRegister, db: Session = 
         db.rollback()
         raise HTTPException(400, "في حساب بالفعل بنفس رقم التليفون ده — سجّلي دخول بدل كده")
     db.refresh(customer)
+    security_log.event("account.created", customer_id=customer.id, ip=security_log.client_ip(request.scope))
     access_token = auth.create_access_token(data={"sub": customer.id, "type": "customer"})
     return {"access_token": access_token, "token_type": "bearer"}
 
@@ -49,12 +50,19 @@ def login(request: Request, payload: schemas.CustomerLogin, db: Session = Depend
     # Failures are also counted per phone across IPs (app/login_throttle.py);
     # the same answer whether or not an account exists.
     phone = schemas.normalize_egypt_phone(payload.phone)
-    login_throttle.ensure_not_blocked(db, "customer", phone)
+    ip = security_log.client_ip(request.scope)
+    try:
+        login_throttle.ensure_not_blocked(db, "customer", phone)
+    except HTTPException:
+        security_log.event("login.blocked", warning=True, actor="customer", subject=security_log.fingerprint(phone), ip=ip)
+        raise
     customer = auth.authenticate_customer(db, phone, payload.password)
     if not customer:
         login_throttle.record_failure(db, "customer", phone)
+        security_log.event("login.failed", warning=True, actor="customer", subject=security_log.fingerprint(phone), ip=ip)
         raise HTTPException(401, "رقم التليفون أو كلمة المرور غير صحيحة")
     login_throttle.record_success(db, "customer", phone)
+    security_log.event("login.succeeded", actor="customer", customer_id=customer.id, ip=ip)
     access_token = auth.create_access_token(data={"sub": customer.id, "type": "customer"})
     return {"access_token": access_token, "token_type": "bearer"}
 

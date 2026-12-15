@@ -5,7 +5,8 @@ from typing import Optional
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
+import jwt
+from jwt import PyJWTError
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 
@@ -93,7 +94,7 @@ def get_current_customer(
         customer_id: str = payload.get("sub")
         if customer_id is None:
             raise credentials_exception
-    except JWTError:
+    except PyJWTError:
         raise credentials_exception
 
     customer = _account(db, customer_id)
@@ -117,6 +118,6 @@ def get_current_customer_optional(
         customer_id: str = payload.get("sub")
         if customer_id is None:
             return None
-    except JWTError:
+    except PyJWTError:
         return None
     return _account(db, customer_id)
