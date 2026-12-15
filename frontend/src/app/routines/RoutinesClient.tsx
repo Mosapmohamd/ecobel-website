@@ -70,9 +70,13 @@ export default function RoutinesClient({ initialRoutines }: { initialRoutines: R
             <Link href="/products" className="btn btn-secondary">تصفّحي كل المنتجات</Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            {routines.map((r) => <RoutineCard key={r.id} routine={r} />)}
-          </div>
+          <section aria-labelledby="routines-list">
+            {/* Cards use <h3>; this keeps the outline h1 → h2 → h3. */}
+            <h2 id="routines-list" className="sr-only">كل الروتينات</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+              {routines.map((r) => <RoutineCard key={r.id} routine={r} />)}
+            </div>
+          </section>
         )}
       </div>
     </div>

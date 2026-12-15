@@ -14,13 +14,13 @@ import ReviewsSection, { Stars } from '@/components/ReviewsSection';
 import Icon, { type IconName } from '@/components/Icon';
 import OfferTitle from '@/components/OfferTitle';
 import { PromotionList } from '@/components/PromotionBadges';
-import { egp, FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
+import { arNum, egp, FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
 
 /** Store-wide policies (the same ones the trust strip states). */
 const GUARANTEES: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'truck', title: 'شحن لكل المحافظات', text: `مجاني للطلبات فوق ${FREE_SHIPPING_THRESHOLD.toLocaleString('ar-EG')} ج.م` },
+  { icon: 'truck', title: 'شحن لكل المحافظات', text: `مجاني للطلبات فوق ${egp(FREE_SHIPPING_THRESHOLD)}` },
   { icon: 'cash', title: 'الدفع عند الاستلام', text: 'ادفعي لما الطلب يوصلك' },
-  { icon: 'return', title: 'استبدال خلال 14 يوم', text: 'استبدال سهل بدون تعقيد' },
+  { icon: 'return', title: `استبدال خلال ${arNum(14)} يوم`, text: 'استبدال سهل بدون تعقيد' },
   { icon: 'leaf', title: 'مكونات طبيعية', text: 'تركيبات آمنة بدون مواد ضارة' },
 ];
 
@@ -170,7 +170,7 @@ export default function ProductDetailClient({
             {summary && summary.review_count > 0 && (
               <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-body-sm">
                 <Stars value={summary.average_rating} />
-                <span className="font-semibold tabular">{summary.average_rating.toFixed(1)}</span>
+                <span className="font-semibold tabular">{arNum(summary.average_rating, 1)}</span>
                 <span className="text-ink-muted underline">{summary.review_count.toLocaleString('ar-EG')} تقييم</span>
               </a>
             )}

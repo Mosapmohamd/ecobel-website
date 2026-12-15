@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { reviewApi, type ReviewSummary } from '@/lib/api';
 import Icon from './Icon';
+import { arNum } from '@/lib/constants';
 
 /** Star row. Rounds to the nearest half-star visually via the label, and
  * to the nearest whole star in the glyphs. */
@@ -109,8 +110,8 @@ export default function ReviewsSection({
           {summary && summary.review_count > 0 ? (
             <>
               <div className="flex items-baseline gap-2">
-                <span className="font-display text-[44px] font-semibold leading-none text-ink tabular">{summary.average_rating.toFixed(1)}</span>
-                <span className="text-body-sm text-ink-muted">من 5</span>
+                <span className="font-display text-[44px] font-semibold leading-none text-ink tabular">{arNum(summary.average_rating, 1)}</span>
+                <span className="text-body-sm text-ink-muted">من {arNum(5)}</span>
               </div>
               <div className="mt-2"><Stars value={summary.average_rating} size={18} /></div>
               <div className="text-body-sm mt-1 text-ink-muted">{summary.review_count.toLocaleString('ar-EG')} تقييم</div>

@@ -44,6 +44,13 @@ export type FieldErrors<K extends string> = Partial<Record<K, string | null>>;
  * (by element id = `${prefix}${field}`), in the order the fields are given. */
 export function focusFirstError<K extends string>(errors: FieldErrors<K>, order: K[], prefix: string): boolean {
   const first = order.find((k) => errors[k]);
-  if (first) document.getElementById(`${prefix}${first}`)?.focus();
+  const el = first ? document.getElementById(`${prefix}${first}`) : null;
+  if (el) {
+    // Centre the field so its error message (rendered below it) is visible
+    // too — a bare focus() scrolls just enough to show the input's top edge.
+    el.focus({ preventScroll: true });
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+  }
   return !!first;
 }

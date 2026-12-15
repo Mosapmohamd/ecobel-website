@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { catalogApi, type Category } from '@/lib/api';
-import { FREE_SHIPPING_THRESHOLD, ROUTINES_LABEL, ROUTINES_PATH, SITE_CONTACT } from '@/lib/constants';
+import { egp, FREE_SHIPPING_THRESHOLD, ROUTINES_LABEL, ROUTINES_PATH, SITE_CONTACT } from '@/lib/constants';
 import Icon from './Icon';
 import { PrivacyPreferencesLink } from './ConsentBanner';
 
@@ -105,7 +105,7 @@ export default function Footer({ initialCategories = null, privacyControls = fal
           </span>
           <span className="flex items-center gap-1.5">
             <Icon name="truck" size={15} />
-            شحن لكل المحافظات — مجاني فوق {FREE_SHIPPING_THRESHOLD.toLocaleString('ar-EG')} ج.م
+            شحن لكل المحافظات — مجاني فوق {egp(FREE_SHIPPING_THRESHOLD)}
           </span>
         </div>
       </div>

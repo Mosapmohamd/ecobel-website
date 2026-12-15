@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
-import { FREE_SHIPPING_THRESHOLD, PROMO_DISMISS_KEY, SITE_CONTACT } from '@/lib/constants';
+import { egp, FREE_SHIPPING_THRESHOLD, PROMO_DISMISS_KEY, SITE_CONTACT } from '@/lib/constants';
 import Icon from './Icon';
 
 
@@ -34,7 +34,7 @@ export default function PromoBar() {
   }
 
   return (
-    <div className="promo-bar bg-brand-deep text-canvas">
+    <aside aria-label="الشحن والتواصل" className="promo-bar bg-brand-deep text-canvas">
       <div className="page-container min-h-9 py-1 flex items-center justify-between gap-4 text-label font-medium">
         <a href={SITE_CONTACT.phoneHref} className="hidden sm:flex items-center gap-1.5 text-canvas/85 hover:text-canvas transition-colors">
           <Icon name="phone" size={14} />
@@ -42,7 +42,7 @@ export default function PromoBar() {
         </a>
         <span className="flex items-center gap-1.5 mx-auto sm:mx-0 text-center">
           <Icon name="truck" size={15} className="flex-none" />
-          شحن لكل المحافظات — مجاني للطلبات فوق {FREE_SHIPPING_THRESHOLD.toLocaleString('ar-EG')} ج.م
+          شحن لكل المحافظات — مجاني للطلبات فوق {egp(FREE_SHIPPING_THRESHOLD)}
         </span>
         <button
           type="button"
@@ -53,6 +53,6 @@ export default function PromoBar() {
           <Icon name="close" size={15} />
         </button>
       </div>
-    </div>
+    </aside>
   );
 }

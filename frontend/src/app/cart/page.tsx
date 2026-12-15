@@ -7,7 +7,7 @@ import { useToast } from '@/lib/toast';
 import { useAuth } from '@/lib/auth';
 import { pixel } from '@/lib/analytics';
 import { orderApi, catalogApi, type Order } from '@/lib/api';
-import { egp } from '@/lib/constants';
+import { arNum, egp } from '@/lib/constants';
 import ProductImage from '@/components/ProductImage';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import FieldError, { errorProps } from '@/components/FieldError';
@@ -221,6 +221,31 @@ export default function CartPage() {
     }
   }
 
+  // The confirm button and its hint. Phones show it after the payment method
+  // (below the form it submits); larger screens keep it in the sticky summary.
+  const submitArea = (
+    <>
+              <button
+                type="submit"
+                form="checkout-form"
+                className="btn btn-primary w-full mt-5"
+                disabled={submitting || quoting || !quote || quote.has_issues || (!!city && quote.shipping_fee === null)}
+              >
+                {submitting ? 'جاري إرسال الطلب...' : (
+                  <>
+                    {quote?.shipping_fee === null ? 'تأكيد الطلب' : <>تأكيد الطلب — {egp(total)}</>}
+                    <Icon name="arrowLeft" size={18} />
+                  </>
+                )}
+              </button>
+              {quote?.has_issues ? (
+                <p className="text-[12px] mt-2 text-center text-error">في منتجات في السلة محتاجة تعديل قبل تأكيد الطلب.</p>
+              ) : !city && (
+                <p className="text-[12px] mt-2 text-center" style={{ color: 'var(--color-ink-muted)' }}>اختاري المحافظة في بيانات التوصيل لتأكيد الطلب.</p>
+              )}
+    </>
+  );
+
   if (confirmedOrder) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16">
@@ -386,6 +411,15 @@ export default function CartPage() {
                 <p className="text-[13px] mt-0.5" style={{ color: 'var(--color-ink-muted)' }}>هتدفعي كاش للمندوب لما الطلب يوصلك.</p>
               </div>
             </div>
+          </Panel>
+
+          {/* Phones: confirm right after the last thing the customer fills in. */}
+          <Panel className="lg:hidden">
+            <div className="flex justify-between items-baseline mb-1">
+              <span className="font-semibold">الإجمالي النهائي</span>
+              <span className="font-display text-headline-sm font-semibold text-ink tabular">{egp(total)}</span>
+            </div>
+            {submitArea}
           </Panel>
         </div>
 
@@ -637,28 +671,11 @@ export default function CartPage() {
               )}
             </div>
 
-            <button
-              type="submit"
-              form="checkout-form"
-              className="btn btn-primary w-full mt-5"
-              disabled={submitting || quoting || !quote || quote.has_issues || (!!city && quote.shipping_fee === null)}
-            >
-              {submitting ? 'جاري إرسال الطلب...' : (
-                <>
-                  {quote?.shipping_fee === null ? 'تأكيد الطلب' : <>تأكيد الطلب — {egp(total)}</>}
-                  <Icon name="arrowLeft" size={18} />
-                </>
-              )}
-            </button>
-            {quote?.has_issues ? (
-              <p className="text-[12px] mt-2 text-center text-error">في منتجات في السلة محتاجة تعديل قبل تأكيد الطلب.</p>
-            ) : !city && (
-              <p className="text-[12px] mt-2 text-center" style={{ color: 'var(--color-ink-muted)' }}>اختاري المحافظة في بيانات التوصيل لتأكيد الطلب.</p>
-            )}
+            <div className="hidden lg:block">{submitArea}</div>
 
             <div className="mt-5 pt-4 border-t grid grid-cols-3 gap-2 text-center text-[12px]" style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-secondary)' }}>
               <span className="flex flex-col items-center gap-1.5"><Icon name="leaf" size={19} className="text-primary-ink" />مكونات طبيعية</span>
-              <span className="flex flex-col items-center gap-1.5"><Icon name="return" size={19} className="text-primary-ink" />استبدال 14 يوم</span>
+              <span className="flex flex-col items-center gap-1.5"><Icon name="return" size={19} className="text-primary-ink" />استبدال {arNum(14)} يوم</span>
               <span className="flex flex-col items-center gap-1.5"><Icon name="cash" size={19} className="text-primary-ink" />الدفع عند الاستلام</span>
             </div>
           </Panel>
