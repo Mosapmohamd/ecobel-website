@@ -149,5 +149,6 @@ to the final addresses, then redeploy `storefront` and `admin`.
   process's memory.
 - `render.yaml` stays in the repo for a later move to Render; it isn't used
   on Railway.
-- Backups: the daily encrypted `pg_dump` workflow (private `ecobel-backup`
-  repo) is unchanged by this move.
+- Backups: the weekly encrypted `pg_dump` workflow (private `ecobel-backup`
+  repo, every Sunday; setup and restore in its `BACKUP.md`) is unchanged by
+  this move.
