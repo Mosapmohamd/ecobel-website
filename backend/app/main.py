@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
+from .client_ip import RealClientIPMiddleware
 from .security import DOCS_SETTINGS, SecurityHeadersMiddleware, check_production_config
 from .auth import SECRET_KEY
 from . import models  # noqa: F401  (registers every table on Base.metadata)
@@ -67,6 +68,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.add_middleware(SecurityHeadersMiddleware)
+# Outermost: on Railway, rate limits must see each visitor's address (app/client_ip.py).
+app.add_middleware(RealClientIPMiddleware)
 
 app.include_router(account.router)
 app.include_router(catalog.router)
