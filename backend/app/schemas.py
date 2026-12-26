@@ -183,6 +183,10 @@ class ProductOut(BaseModel):
     sku: Optional[str]
     sale_price: float
     price: float
+    # The price shown struck through next to `price`; equal to `price` when
+    # nothing is struck. A running `offer` strikes `sale_price`; otherwise the
+    # product's own "price before the discount" (only when above `price`).
+    original_price: float
     offer: Optional[OfferBrief] = None
     stock_status: str
     # Most a customer can order right now (0 = unavailable). Capped at the

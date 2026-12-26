@@ -119,6 +119,18 @@ def unit_price(product: models.Product, offer: models.Offer | None) -> float:
     return offer.offer_price if offer else product.sale_price
 
 
+def original_price(product: models.Product, offer: models.Offer | None) -> float:
+    """The price to show struck through. With a running offer that is the
+    regular price (the offer undercuts it); otherwise the product's "price
+    before the discount", if set above what is charged. Display only."""
+    price = unit_price(product, offer)
+    if offer:
+        return product.sale_price
+    if product.compare_at_price and product.compare_at_price > price:
+        return product.compare_at_price
+    return price
+
+
 def is_available(product: models.Product) -> bool:
     return bool(product.is_active) and product.quantity > 0
 
@@ -132,6 +144,7 @@ def product_out(product: models.Product, offer: models.Offer | None, rules: Iter
         sku=product.sku,
         sale_price=product.sale_price,
         price=unit_price(product, offer),
+        original_price=original_price(product, offer),
         offer=schemas.OfferBrief(id=offer.id, title=offer.title, offer_price=offer.offer_price) if offer else None,
         stock_status=product.stock_status if product.is_active else "out",
         max_quantity=min(product.quantity, MAX_LINE_QUANTITY) if is_available(product) else 0,

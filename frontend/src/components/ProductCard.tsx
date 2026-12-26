@@ -22,8 +22,8 @@ export default function ProductCard({ product }: { product: Product }) {
   const toast = useToast();
   const wished = has(product.id);
   const outOfStock = product.max_quantity === 0;
-  const onOffer = product.price < product.sale_price;
-  const percentOff = onOffer && product.sale_price > 0 ? Math.round((1 - product.price / product.sale_price) * 100) : 0;
+  const onOffer = product.price < product.original_price;
+  const percentOff = onOffer && product.original_price > 0 ? Math.round((1 - product.price / product.original_price) * 100) : 0;
   const href = `/products/${product.id}`;
 
   return (
@@ -85,7 +85,7 @@ export default function ProductCard({ product }: { product: Product }) {
           {onOffer && (
             <span className="text-body-sm line-through text-ink-muted">
               <span className="sr-only">بدل </span>
-              {egp(product.sale_price)}
+              {egp(product.original_price)}
             </span>
           )}
         </div>
