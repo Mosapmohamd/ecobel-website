@@ -136,8 +136,8 @@ export default function ProductDetailClient({
   }
 
   const wished = has(product.id);
-  const onOffer = product.price < product.sale_price;
-  const percentOff = onOffer ? Math.round((1 - product.price / product.sale_price) * 100) : 0;
+  const onOffer = product.price < product.original_price;
+  const percentOff = onOffer ? Math.round((1 - product.price / product.original_price) * 100) : 0;
   const available = product.max_quantity > 0;
   // Older API responses have no `images`: fall back to the main photo.
   const gallery = product.images?.length ? product.images : product.image_url ? [product.image_url] : [];
@@ -205,8 +205,8 @@ export default function ProductDetailClient({
                 <span className={`font-display text-headline-md font-semibold ${onOffer ? 'text-sale' : 'text-ink'}`}>{egp(product.price)}</span>
                 {onOffer && (
                   <>
-                    <span className="text-body line-through text-ink-muted">{egp(product.sale_price)}</span>
-                    <span className="badge bg-accent text-on-accent">وفّري {egp(product.sale_price - product.price)}</span>
+                    <span className="text-body line-through text-ink-muted">{egp(product.original_price)}</span>
+                    <span className="badge bg-accent text-on-accent">وفّري {egp(product.original_price - product.price)}</span>
                   </>
                 )}
               </div>

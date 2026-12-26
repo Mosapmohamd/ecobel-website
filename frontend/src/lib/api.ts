@@ -62,8 +62,10 @@ export interface BundleIn {
 }
 
 /** A product as the storefront sells it. `price` is what checkout charges
- * (offers already applied server-side); `sale_price` is the regular price,
- * shown struck through when `offer` is set. */
+ * (offers already applied server-side); `sale_price` is the regular price.
+ * `original_price` is the price to show struck through (equal to `price`
+ * when nothing is struck): the regular price under an `offer`, otherwise
+ * the product's own "price before the discount". */
 export interface Product {
   id: string;
   name: string;
@@ -72,6 +74,7 @@ export interface Product {
   sku: string | null;
   sale_price: number;
   price: number;
+  original_price: number;
   offer: OfferBrief | null;
   stock_status: 'ok' | 'low' | 'out';
   /** Most that can be ordered now; 0 = unavailable. */
